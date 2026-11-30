@@ -129,7 +129,7 @@ class TrendChart(QWidget):
                 p.setPen(Qt.NoPen); p.setBrush(QColor(c))
                 p.drawRoundedRect(QRectF(x0 + slot * 0.15 + k * (bw + 2), H - B - h, bw, max(h, 0)), 3, 3)
             p.setPen(DIM)
-            p.drawText(QRectF(x0, H - B + 4, slot, 16), Qt.AlignCenter, (ar if i18n.rtl() else names)[q['month'] - 1])
+            p.drawText(QRectF(x0, H - B + 4, slot, 16), Qt.AlignCenter, (ar if i18n.lang == 'ar' else names)[q['month'] - 1])
         # legend
         x = W - R - 250 if not i18n.rtl() else L + 4
         for c, lab in (('#0ea5e9', self.a), ('#8b5cf6', self.b)):

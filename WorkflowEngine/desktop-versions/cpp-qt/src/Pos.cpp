@@ -375,7 +375,7 @@ TillView::TillView(Pos::State* s, std::function<void()> shiftCb) : st(s), onShif
 
 int TillView::sel() const { const int r = lines->currentRow(); return r >= 0 && r < cart.size() ? r : -1; }
 
-static bool isAr() { return I18n::rtl(); }
+static bool isAr() { return I18n::ar(); }
 
 void TillView::refresh() {
     reg->clear(); reg->addItem("—", QString());

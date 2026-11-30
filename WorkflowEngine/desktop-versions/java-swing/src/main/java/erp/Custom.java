@@ -20,8 +20,8 @@ public final class Custom {
         }
         return SPEC;
     }
-    static String title(Map<String, Object> m) { Map<String, Object> d = Json.obj(m.get("def")); return I18n.rtl() && !Json.str(d.get("titleAr")).isEmpty() ? Json.str(d.get("titleAr")) : Json.str(d.get("title")); }
-    static String flabel(Map<String, Object> f) { return I18n.rtl() && !Json.str(f.get("labelAr")).isEmpty() ? Json.str(f.get("labelAr")) : Json.str(f.get("label")); }
+    static String title(Map<String, Object> m) { Map<String, Object> d = Json.obj(m.get("def")); return I18n.ar() && !Json.str(d.get("titleAr")).isEmpty() ? Json.str(d.get("titleAr")) : Json.str(d.get("title")); }
+    static String flabel(Map<String, Object> f) { return I18n.ar() && !Json.str(f.get("labelAr")).isEmpty() ? Json.str(f.get("labelAr")) : Json.str(f.get("label")); }
     static String cell(Map<String, Object> f, Map<String, Object> r) {
         Object v = Json.obj(r.get("data")).get(Json.str(f.get("key")));
         if ("checkbox".equals(Json.str(f.get("type")))) return Boolean.TRUE.equals(v) ? "✓" : "";

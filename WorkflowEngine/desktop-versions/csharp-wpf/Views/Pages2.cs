@@ -25,9 +25,9 @@ public sealed class ErpView : PageView
     {
         foreach (var m in Loc.VisibleModules())
         {
-            var top = new TreeViewItem { Header = m.Name(Loc.Rtl), Tag = (m, (CatalogKind?)null) };
+            var top = new TreeViewItem { Header = m.Name(Loc.Ar), Tag = (m, (CatalogKind?)null) };
             foreach (var k in m.Kinds.Where(k => Api.I.Can(k.View)))
-                top.Items.Add(new TreeViewItem { Header = k.Name(Loc.Rtl), Tag = (m, (CatalogKind?)k) });
+                top.Items.Add(new TreeViewItem { Header = k.Name(Loc.Ar), Tag = (m, (CatalogKind?)k) });
             _tree.Items.Add(top);
         }
         _tree.SelectedItemChanged += (_, _) => Picked();
@@ -92,7 +92,7 @@ public sealed class ErpView : PageView
             return;
         }
         _module = m; _kind = k;
-        _head.Text = $"{m.Name(Loc.Rtl)} › {k.Name(Loc.Rtl)}";
+        _head.Text = $"{m.Name(Loc.Ar)} › {k.Name(Loc.Ar)}";
         _btnNew.IsEnabled = Api.I.Can(k.Manage) && !k.ReadOnly;
         _btnAct.Visibility = k.Actions.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
         _busy = true; _search.Text = ""; SetStatuses(new List<string>(), ""); _busy = false;
@@ -230,7 +230,7 @@ public sealed class ErpView : PageView
         {
             ["code"] = r.Code ?? "", ["name"] = r.Str("name") ?? r.Str("title") ?? r.Str("description") ?? r.Ref ?? "", ["status"] = r.Status ?? "", ["company"] = r.Company ?? ""
         }).ToList();
-        Report.Show(ViewKey, _kind.Name(Loc.Rtl), cols, rows, Api.I.Session?.DisplayName ?? "");
+        Report.Show(ViewKey, _kind.Name(Loc.Ar), cols, rows, Api.I.Session?.DisplayName ?? "");
     }
 
 
@@ -244,7 +244,7 @@ public sealed class ErpView : PageView
         var menu = new ContextMenu { PlacementTarget = _btnAct, Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom };
         foreach (var a in acts)
         {
-            var item = new MenuItem { Header = a.Name(Loc.Rtl) };
+            var item = new MenuItem { Header = a.Name(Loc.Ar) };
             var act = a;
             item.Click += (_, _) => RunAct(r, act);
             menu.Items.Add(item);
@@ -258,11 +258,11 @@ public sealed class ErpView : PageView
         var body = new JsonObject();
         if (a.Ask.Count > 0)
         {
-            var w = Ui.Dialog(a.Name(Loc.Rtl), 420, 120 + 70 * a.Ask.Count, out var panel);
+            var w = Ui.Dialog(a.Name(Loc.Ar), 420, 120 + 70 * a.Ask.Count, out var panel);
             var boxes = new Dictionary<string, TextBox>();
             foreach (var f in a.Ask)
             {
-                var title = f == "note" ? (Loc.Rtl ? a.NoteAr : a.NoteEn) ?? Loc.T("erp.note") : Loc.T(f == "user" ? "erp.actUser" : f == "method" ? "erp.actMethod" : f == "amount" ? "erp.actHours" : "erp.actCost");
+                var title = f == "note" ? (Loc.Ar ? a.NoteAr : a.NoteEn) ?? Loc.T("erp.note") : Loc.T(f == "user" ? "erp.actUser" : f == "method" ? "erp.actMethod" : f == "amount" ? "erp.actHours" : "erp.actCost");
                 var tb = Ui.Input(f == "method" ? "Transfer" : f == "amount" || f == "cost" ? "0" : "");
                 boxes[f] = tb;
                 panel.Children.Add(Ui.Labeled(title, tb));
@@ -278,7 +278,7 @@ public sealed class ErpView : PageView
                 else if (v.Length > 0) body[kv.Key] = v;
             }
         }
-        else if (a.Danger && !Ui.Ask(a.Name(Loc.Rtl) + "?", Loc.T("common.yes"), Loc.T("common.no"))) return;
+        else if (a.Danger && !Ui.Ask(a.Name(Loc.Ar) + "?", Loc.T("common.yes"), Loc.T("common.no"))) return;
         try { await Api.I.BizAction(_module.Id, _kind.Kind, r.Id, a.Op, body); await Reload(); }
         catch (Exception ex) { Ui.Warn(ex.Message); }
     }
@@ -470,7 +470,7 @@ public sealed class SettingsView : PageView
         if (!string.IsNullOrEmpty(s?.TenantName)) Root.Children.Add(Ui.Text($"{Loc.T("more.workspace")}: {s!.TenantName}"));
         Root.Children.Add(Ui.Text($"{Loc.T("more.server")}: {s?.Server}", 13, false, Ui.Dim));
         Root.Children.Add(Ui.Text(Loc.T("more.language"), 12, false, Ui.Dim));
-        Root.Children.Add(Ui.Row(Ui.Btn("English", () => setLang("en"), Loc.Lang == "en" ? null : "ghost"), Ui.Btn("العربية", () => setLang("ar"), Loc.Lang == "ar" ? null : "ghost")));
+        Root.Children.Add(Ui.Row(Loc.Languages.Select(l => Ui.Btn(l.Name, () => setLang(l.Code), Loc.Lang == l.Code ? null : "ghost")).ToArray()));
         Root.Children.Add(Ui.Row(Ui.Btn(Loc.T("more.signout"), signOut, "danger")));
     }
 

@@ -26,7 +26,10 @@ class AppState extends ChangeNotifier {
   Map<String, Map<String, String>> _dict = {};
   List<CatalogModule> modules = [];
 
-  bool get rtl => lang == 'ar';
+  /// UI languages (code, name in its own language). Data labels (module/field names) exist in English and Arabic only.
+  static const languages = [('en', 'English'), ('ar', 'العربية'), ('fr', 'Français'), ('es', 'Español'), ('ur', 'اردو'), ('de', 'Deutsch'), ('it', 'Italiano')];
+  bool get rtl => lang == 'ar' || lang == 'ur';
+  bool get ar => lang == 'ar';
   Session? get session => Api.I.session;
   bool get signedIn => Api.I.session != null;
 
@@ -43,7 +46,8 @@ class AppState extends ChangeNotifier {
     }).toList();
     try {
       final p = await SharedPreferences.getInstance();
-      lang = p.getString('wfe_flutter_lang') == 'ar' ? 'ar' : 'en';
+      final saved = p.getString('wfe_flutter_lang');
+      lang = languages.any((l) => l.$1 == saved) ? saved! : 'en';
     } catch (_) {}
     Api.I.onUnauthorized = notifyListeners;
     if (await Api.I.load() != null) await Api.I.refreshMe();

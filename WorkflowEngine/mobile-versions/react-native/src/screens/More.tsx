@@ -1,6 +1,7 @@
 import React from 'react';
 import { Text, View } from 'react-native';
 import { useApp } from '../ctx';
+import { LANGS } from '../i18n';
 import { getSession } from '../api';
 import { Btn, Card, Screen, colors } from '../ui';
 
@@ -16,9 +17,8 @@ export default function More() {
       </Card>
       <Card>
         <Text style={{ color: colors.dim, marginBottom: 6 }}>{t('more.language')}</Text>
-        <View style={{ flexDirection: 'row', gap: 8 }}>
-          <View style={{ flex: 1 }}><Btn title="English" kind={lang === 'en' ? 'primary' : 'ghost'} onPress={() => setLang('en')} /></View>
-          <View style={{ flex: 1 }}><Btn title="العربية" kind={lang === 'ar' ? 'primary' : 'ghost'} onPress={() => setLang('ar')} /></View>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+          {LANGS.map(l => <View key={l.code} style={{ minWidth: '30%' }}><Btn title={l.name} kind={lang === l.code ? 'primary' : 'ghost'} onPress={() => setLang(l.code)} /></View>)}
         </View>
       </Card>
       <Card><Text style={{ color: colors.dim }}>{t('more.server')}</Text><Text>{getSession()?.server}</Text></Card>

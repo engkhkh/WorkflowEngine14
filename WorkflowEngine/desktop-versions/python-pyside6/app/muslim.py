@@ -116,14 +116,14 @@ def hijri_text(today):
         after = today['at']['maghrib'] and now_ms() >= today['at']['maghrib']
         d = datetime.fromtimestamp(now_ms() / 1000, ZoneInfo(s['tz'])).date() + timedelta(days=(1 if after else 0) + s['hijriAdjust'])
         h = Gregorian(d.year, d.month, d.day).to_hijri()
-        return f"{h.day} {h.month_name('ar' if i18n.rtl() else 'en')} {h.year}"
+        return f"{h.day} {h.month_name('ar' if i18n.lang == 'ar' else 'en')} {h.year}"
     except Exception:  # noqa: BLE001
         return ''
 
 
 def country_name(cc):
     try:
-        loc = QLocale('ar' if i18n.rtl() else 'en')
+        loc = QLocale('ar' if i18n.lang == 'ar' else 'en')
         return loc.territoryToString(QLocale.codeToTerritory(cc)) or cc
     except Exception:  # noqa: BLE001
         return cc

@@ -13,7 +13,7 @@ class ErpModulesScreen extends StatelessWidget {
     if (mods.isEmpty) return EmptyText(st.t('erp.noModules'));
     return ListView(children: [
       for (final m in mods)
-        Pad(child: Card(child: ListTile(title: Text(m.name(st.rtl), style: const TextStyle(fontWeight: FontWeight.w600)), trailing: const Icon(Icons.chevron_right),
+        Pad(child: Card(child: ListTile(title: Text(m.name(st.ar), style: const TextStyle(fontWeight: FontWeight.w600)), trailing: const Icon(Icons.chevron_right),
             onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => ErpKindsScreen(module: m)))))),
     ]);
   }
@@ -26,10 +26,10 @@ class ErpKindsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final st = context.watch<AppState>();
     return Scaffold(
-      appBar: AppBar(title: Text(module.name(st.rtl))),
+      appBar: AppBar(title: Text(module.name(st.ar))),
       body: ListView(children: [
         for (final k in module.kinds.where((k) => Api.I.can(k.view)))
-          Pad(child: Card(child: ListTile(title: Text(k.name(st.rtl)), trailing: const Icon(Icons.chevron_right),
+          Pad(child: Card(child: ListTile(title: Text(k.name(st.ar)), trailing: const Icon(Icons.chevron_right),
               onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => ErpListScreen(module: module, kind: k)))))),
       ]),
     );
@@ -82,7 +82,7 @@ class _ErpListScreenState extends State<ErpListScreen> {
     final shown = s.isEmpty ? rows : rows.where((r) => '${r.code} ${r.status} ${r.ref} ${r.data}'.toLowerCase().contains(s)).toList();
     final canManage = Api.I.can(widget.kind.manage) && !widget.kind.readOnly;
     return Scaffold(
-      appBar: AppBar(title: Text(widget.kind.name(st.rtl))),
+      appBar: AppBar(title: Text(widget.kind.name(st.ar))),
       floatingActionButton: canManage ? FloatingActionButton(onPressed: () => _open(), child: const Icon(Icons.add)) : null,
       body: Column(children: [
         Padding(padding: const EdgeInsets.all(12), child: TextField(onChanged: (v) => setState(() => q = v), decoration: InputDecoration(hintText: st.t('erp.search'), prefixIcon: const Icon(Icons.search)))),
@@ -174,7 +174,7 @@ class _ErpFormScreenState extends State<ErpFormScreen> {
 
   Future<void> _runAct(Map<String, dynamic> a) async {
     final st = context.read<AppState>();
-    final label = st.rtl ? a['ar'] as String : a['en'] as String;
+    final label = st.ar ? a['ar'] as String : a['en'] as String;
     if (a['danger'] == true) {
       final sure = await showDialog<bool>(context: context, builder: (c) => AlertDialog(title: Text('$label?'), actions: [
         TextButton(onPressed: () => Navigator.pop(c, false), child: Text(st.t('common.cancel'))),
@@ -255,7 +255,7 @@ class _ErpFormScreenState extends State<ErpFormScreen> {
           for (final k in {for (final a in _acts) ...((a['ask'] ?? []) as List).cast<String>()})
             Padding(padding: const EdgeInsets.only(top: 8), child: TextField(controller: _x(k), keyboardType: (k == 'amount' || k == 'cost') ? TextInputType.number : TextInputType.text, decoration: InputDecoration(labelText: _askLabel(st, k)))),
           for (final a in _acts)
-            Padding(padding: const EdgeInsets.only(top: 8), child: OutlinedButton(onPressed: busy ? null : () => _runAct(a), child: Text(st.rtl ? a['ar'] as String : a['en'] as String))),
+            Padding(padding: const EdgeInsets.only(top: 8), child: OutlinedButton(onPressed: busy ? null : () => _runAct(a), child: Text(st.ar ? a['ar'] as String : a['en'] as String))),
         ],
         if (err.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: Text(err, style: const TextStyle(color: kDanger))),
         const SizedBox(height: 12),

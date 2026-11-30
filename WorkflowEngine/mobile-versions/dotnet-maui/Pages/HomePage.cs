@@ -25,7 +25,7 @@ public class HomePage : ListPage
         foreach (var m in Loc.VisibleModules())
         {
             var mod = m;
-            Body.Children.Add(Ui.Card(new Label { Text = mod.Name(Loc.Rtl), FontAttributes = FontAttributes.Bold, TextColor = Ui.Ink }, () => _ = Navigation.PushAsync(new ErpKindsPage(mod))));
+            Body.Children.Add(Ui.Card(new Label { Text = mod.Name(Loc.Ar), FontAttributes = FontAttributes.Bold, TextColor = Ui.Ink }, () => _ = Navigation.PushAsync(new ErpKindsPage(mod))));
         }
     }
 }

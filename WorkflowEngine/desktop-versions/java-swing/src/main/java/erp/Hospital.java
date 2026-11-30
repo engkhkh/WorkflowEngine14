@@ -46,7 +46,7 @@ public final class Hospital {
         return sections;
     }
 
-    static String L(Map<String, Object> o) { String s = Json.str(o.get(I18n.rtl() ? "ar" : "en")); return s.isEmpty() ? Json.str(o.get("en")) : s; }
+    static String L(Map<String, Object> o) { String s = Json.str(o.get(I18n.ar() ? "ar" : "en")); return s.isEmpty() ? Json.str(o.get("en")) : s; }
     static String today() { return LocalDate.now().toString(); }
 
     static Object getp(Object o, String path) {

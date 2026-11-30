@@ -25,11 +25,14 @@ public final class I18n {
     public static void init() {
         dict = Json.obj(load("i18n.json"));
         modules = Json.arr(Json.obj(load("catalog.json")).get("modules"));
-        lang = "ar".equals(PREFS.get("lang", "en")) ? "ar" : "en";
+        lang = known(PREFS.get("lang", "en")) ? PREFS.get("lang", "en") : "en";
     }
 
     public static void setLang(String l) { lang = l; PREFS.put("lang", l); }
-    public static boolean rtl() { return "ar".equals(lang); }
+    public static final String[][] LANGS = {{"en", "English"}, {"ar", "العربية"}, {"fr", "Français"}, {"es", "Español"}, {"ur", "اردو"}, {"de", "Deutsch"}, {"it", "Italiano"}};
+    public static boolean ar() { return "ar".equals(lang); }
+    public static boolean rtl() { return "ar".equals(lang) || "ur".equals(lang); }
+    static boolean known(String l) { for (String[] x : LANGS) if (x[0].equals(l)) return true; return false; }
 
     public static String t(String key, String... vars) {
         Object v = Json.obj(dict.get(lang)).get(key);
@@ -39,7 +42,7 @@ public final class I18n {
         return s;
     }
 
-    public static String name(Map<String, Object> o) { return Json.str(o.get(rtl() ? "ar" : "en")); }
+    public static String name(Map<String, Object> o) { return Json.str(o.get(ar() ? "ar" : "en")); }
 
     public static List<Map<String, Object>> visibleModules() {
         java.util.ArrayList<Map<String, Object>> out = new java.util.ArrayList<>();

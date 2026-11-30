@@ -607,7 +607,7 @@ void ErpPage::runAct(const QJsonObject& rec, const QJsonObject& act) {
         dlg.setWindowTitle(I18n::name(act));
         auto* form = new QFormLayout(&dlg);
         QMap<QString, QLineEdit*> edits;
-        const bool ar = I18n::rtl();
+        const bool ar = I18n::ar();
         for (const QJsonValue& f : ask) {
             const QString k = f.toString();
             QString title = k == "note" ? act.value(ar ? "noteAr" : "noteEn").toString() : QString();
@@ -646,8 +646,10 @@ SettingsPage::SettingsPage(std::function<void(const QString&)> setLang, std::fun
     lay->addSpacing(12);
     lay->addWidget(Ui::label(t("more.language"), "dim"));
     auto* row = new QHBoxLayout;
-    row->addWidget(Ui::button("English", [setLang] { setLang("en"); }, I18n::lang() == "en" ? QString() : "ghost"));
-    row->addWidget(Ui::button(QString::fromUtf8("العربية"), [setLang] { setLang("ar"); }, I18n::lang() == "ar" ? QString() : "ghost"));
+    for (const auto& lg : I18n::languages()) {
+        const QString code = lg.first;
+        row->addWidget(Ui::button(lg.second, [setLang, code] { setLang(code); }, I18n::lang() == code ? QString() : "ghost"));
+    }
     row->addStretch();
     lay->addLayout(row);
     lay->addSpacing(12);

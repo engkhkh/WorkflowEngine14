@@ -731,8 +731,8 @@ class SettingsPage(Page):
         self.lay.addSpacing(12)
         self.lay.addWidget(label(t('more.language'), 'dim'))
         row = QHBoxLayout()
-        row.addWidget(button('English', lambda: set_lang('en'), None if i18n.lang == 'en' else 'ghost'))
-        row.addWidget(button('العربية', lambda: set_lang('ar'), None if i18n.lang == 'ar' else 'ghost'))
+        for code, nm in i18n.LANGS:
+            row.addWidget(button(nm, (lambda c=code: set_lang(c)), None if i18n.lang == code else 'ghost'))
         row.addStretch()
         self.lay.addLayout(row)
         self.lay.addSpacing(12)

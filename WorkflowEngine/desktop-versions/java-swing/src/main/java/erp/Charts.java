@@ -142,7 +142,7 @@ public final class Charts {
                     double h = (H - T - B) * v[k] / mx;
                     d.setColor(c[k]); d.fill(new RoundRectangle2D.Double(x0 + slot * 0.15 + k * (bw + 2), H - B - h, bw, Math.max(h, 0), 3, 3));
                 }
-                d.setColor(DIM); centered(d, (I18n.rtl() ? AR : EN)[q.month - 1], x0, H - B + 4, slot, 16);
+                d.setColor(DIM); centered(d, (I18n.ar() ? AR : EN)[q.month - 1], x0, H - B + 4, slot, 16);
             }
             double x = I18n.rtl() ? L + 4 : W - R - 250;
             String[] labs = {a, b}; Color[] c = {new Color(0x0E, 0xA5, 0xE9), new Color(0x8B, 0x5C, 0xF6)};

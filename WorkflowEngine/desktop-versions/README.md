@@ -10,7 +10,7 @@
 All four have the same scope and look: a dark left menu (Home, Approvals, Documents, ERP, Settings) and a page on the right.
 Sign in with the server address, username and password. Home shows counts; Approvals handles workflow tasks and ERP approvals;
 Documents lists requests (history, cancel, start a new one); ERP is a module tree with a searchable table and a record editor
-(create, edit, delete; numbers and yes/no keep their type); Settings switches English / Arabic (right-to-left) and signs out.
+(create, edit, delete; numbers and yes/no keep their type); Settings switches the language (English, Arabic, French, Spanish, Urdu, German, Italian; Arabic and Urdu are right-to-left) and signs out. Texts exist in all seven languages; module and field names from the catalog exist in English and Arabic only, so other languages show the English name.
 They call the same backend API as the web app (`shared/API.md`); `shared/catalog.json` lists the modules, record types and privileges,
 `shared/i18n.json` the texts.
 

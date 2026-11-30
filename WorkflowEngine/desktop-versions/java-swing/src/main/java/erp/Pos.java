@@ -331,7 +331,7 @@ public final class Pos {
             for (Map<String, Object> p : st.products) { String c = s(data(p).get("category")); if (!c.isEmpty()) cats.add(c); }
             for (String c : cats) {
                 String nm = c;
-                for (Map<String, Object> cr : st.categories) if (s(cr.get("code")).equals(c)) { Map<String, Object> d = data(cr); nm = I18n.rtl() && !s(d.get("nameAr")).isEmpty() ? s(d.get("nameAr")) : s(d.get("name")).isEmpty() ? c : s(d.get("name")); }
+                for (Map<String, Object> cr : st.categories) if (s(cr.get("code")).equals(c)) { Map<String, Object> d = data(cr); nm = I18n.ar() && !s(d.get("nameAr")).isEmpty() ? s(d.get("nameAr")) : s(d.get("name")).isEmpty() ? c : s(d.get("name")); }
                 cat.addItem(new Item(nm, c));
             }
             cust.setModel(new DefaultComboBoxModel<>()); cust.addItem(new Item(t("pos.walkin"), ""));

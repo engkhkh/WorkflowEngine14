@@ -223,7 +223,7 @@ internal sealed class PosTill : StackPanel
         {
             var cr = _st.Categories.FirstOrDefault(x => S(x?["code"]) == c);
             var d = D(cr);
-            var nm = Loc.Rtl && S(d["nameAr"]).Length > 0 ? S(d["nameAr"]) : S(d["name"]).Length > 0 ? S(d["name"]) : c;
+            var nm = Loc.Ar && S(d["nameAr"]).Length > 0 ? S(d["nameAr"]) : S(d["name"]).Length > 0 ? S(d["name"]) : c;
             _cat.Items.Add(new ComboBoxItem { Content = nm, Tag = c });
         }
         _cat.SelectedIndex = 0;

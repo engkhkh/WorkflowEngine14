@@ -17,7 +17,7 @@ internal static class HosEngine
 
     public static string L(JsonObject o)
     {
-        var s = o[Loc.Rtl ? "ar" : "en"]?.ToString();
+        var s = o[Loc.Ar ? "ar" : "en"]?.ToString();
         return string.IsNullOrEmpty(s) ? o["en"]?.ToString() ?? "" : s;
     }
 

@@ -9,12 +9,20 @@ R = Path(__file__).resolve().parent.parent
 DATA = [R/'python-pyside6/data', R/'cpp-qt/data', R/'csharp-wpf/data', R/'java-swing/src/main/resources', R/'java-swing/out']
 I18N = [R/'shared/i18n.json'] + [d/'i18n.json' for d in DATA]
 PORTAL = R.parent/'portal-app/src/app/core/i18n/dictionary.ts'
+OTHER = ['fr', 'es', 'ur', 'de', 'it']
+def _lang(l):
+    f = PORTAL.parent/f'lang-{l}.ts'
+    return {m.group(1): json.loads('"' + m.group(2) + '"') for m in re.finditer(r'^\s*"((?:[^"\\]|\\.)*)"\s*:\s*"((?:[^"\\]|\\.)*)"', f.read_text(encoding='utf-8'), re.M)} if f.exists() else {}
+PLANG = {l: _lang(l) for l in OTHER}
 
 def merge(pairs):
     for p in I18N:
         if not p.parent.exists(): continue
         j = json.loads(p.read_text(encoding='utf-8'))
         for k, (en, ar) in pairs.items(): j['en'][k] = en; j['ar'][k] = ar
+        for l in OTHER:   # fr/es/ur/de/it come from the portal's lang-*.ts when it has them (else the app shows English)
+            for k in pairs:
+                if k in PLANG.get(l, {}): j.setdefault(l, {})[k] = PLANG[l][k]
         p.write_text(json.dumps(j, ensure_ascii=False, indent=1), encoding='utf-8')
 
 if sys.argv[1] == 'spec':

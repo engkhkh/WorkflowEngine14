@@ -113,7 +113,7 @@ public sealed class MuslimView : PageView
 
     internal static string CountryName(string cc)
     {
-        try { var r = new RegionInfo(cc); return Loc.Rtl ? r.NativeName : r.EnglishName; }
+        try { var r = new RegionInfo(cc); return Loc.Ar ? r.NativeName : r.EnglishName; }
         catch { return cc; }
     }
 
@@ -136,7 +136,7 @@ public sealed class MuslimView : PageView
             var d = Prayer.Civil(NowMs, Settings.Str("tz")).Date.AddDays((after ? 1 : 0) + Settings.Int("hijriAdjust"));
             var cal = new UmAlQuraCalendar();
             var m = cal.GetMonth(d);
-            return $"{cal.GetDayOfMonth(d)} {(Loc.Rtl ? HijriAr : HijriEn)[m - 1]} {cal.GetYear(d)}";
+            return $"{cal.GetDayOfMonth(d)} {(Loc.Ar ? HijriAr : HijriEn)[m - 1]} {cal.GetYear(d)}";
         }
         catch { return ""; }
     }
@@ -401,7 +401,7 @@ public sealed class MuslimView : PageView
             var (nxIndex, nxAt) = Prayer.Next(NowMs, Settings.Dbl("lat"), Settings.Dbl("lng"), Settings.Str("tz"), Settings.Opts());
             _nextAt = nxAt;
             _place.Text = (Settings.Str("city") == "" ? Loc.T("mus.custom") : Settings.Str("city")) + (Settings.Str("cc") == "" ? "" : " · " + CountryName(Settings.Str("cc")));
-            var ci = new CultureInfo(Loc.Rtl ? "ar" : "en");
+            var ci = new CultureInfo(Loc.Ar ? "ar" : "en");
             _date.Text = Prayer.Civil(NowMs, Settings.Str("tz")).ToString("dddd d MMMM yyyy", ci) + " · " + Hijri(td);
             _next.Text = $"{Loc.T("mus.next")}  {PName(nxIndex)}  {FmtTime(nxAt)}";
             var (bearing, km) = Prayer.Qibla(Settings.Dbl("lat"), Settings.Dbl("lng"));

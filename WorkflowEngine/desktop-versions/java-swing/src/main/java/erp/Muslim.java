@@ -133,7 +133,7 @@ public final class Muslim {
     private static String pname(String p) { return t("mus." + p); }
     private static String pname(int i) { return pname(Prayer.PRAYERS[i]); }
 
-    private static String countryName(String cc) { return new Locale("", cc).getDisplayCountry(I18n.rtl() ? new Locale("ar") : Locale.ENGLISH); }
+    private static String countryName(String cc) { return new Locale("", cc).getDisplayCountry(I18n.ar() ? new Locale("ar") : Locale.ENGLISH); }
 
     private static String fmtTime(Long ms) {
         if (ms == null) return "—";
@@ -153,7 +153,7 @@ public final class Muslim {
             LocalDate d = Instant.ofEpochMilli(now).atZone(ZoneId.of(ST.str("tz"))).toLocalDate().plusDays((after ? 1 : 0) + ST.num("hijriAdjust"));
             HijrahDate h = HijrahDate.from(d);
             int m = h.get(java.time.temporal.ChronoField.MONTH_OF_YEAR);
-            return h.get(java.time.temporal.ChronoField.DAY_OF_MONTH) + " " + (I18n.rtl() ? HIJRI_AR : HIJRI_EN)[m - 1] + " " + h.get(java.time.temporal.ChronoField.YEAR);
+            return h.get(java.time.temporal.ChronoField.DAY_OF_MONTH) + " " + (I18n.ar() ? HIJRI_AR : HIJRI_EN)[m - 1] + " " + h.get(java.time.temporal.ChronoField.YEAR);
         } catch (Exception e) { return ""; }
     }
 
@@ -367,7 +367,7 @@ public final class Muslim {
             nextAt = nx[1];
             place.setText("<html>" + (ST.str("city").isEmpty() ? t("mus.custom") : ST.str("city")) + (ST.str("cc").isEmpty() ? "" : " · " + countryName(ST.str("cc"))) + "</html>");
             ZonedDateTime z = Instant.ofEpochMilli(now).atZone(ZoneId.of(ST.str("tz")));
-            Locale loc = I18n.rtl() ? new Locale("ar") : Locale.ENGLISH;
+            Locale loc = I18n.ar() ? new Locale("ar") : Locale.ENGLISH;
             date.setText("<html>" + z.getDayOfWeek().getDisplayName(TextStyle.FULL, loc) + " " + z.getDayOfMonth() + " " + z.getMonth().getDisplayName(TextStyle.FULL, loc) + " " + z.getYear() + " · " + hijri(td) + "</html>");
             next.setText("<html>" + t("mus.next") + "  <b>" + pname((int) nx[0]) + "</b>  " + fmtTime(nx[1]) + "</html>");
             double[] q = Prayer.qibla(ST.dbl("lat"), ST.dbl("lng"));

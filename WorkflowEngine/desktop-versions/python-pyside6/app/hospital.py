@@ -19,7 +19,7 @@ SPEC = json.loads((Path(__file__).resolve().parent.parent / 'data' / 'hospital.j
 
 
 def L(o, k='en'):
-    return o.get('ar' if i18n.rtl() else 'en') or o.get('en') or o.get(k, '')
+    return o.get('ar' if i18n.lang == 'ar' else 'en') or o.get('en') or o.get(k, '')
 
 
 def getp(o, path):

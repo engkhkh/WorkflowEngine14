@@ -29,7 +29,7 @@ public sealed class HomeView : PageView
         foreach (var m in Loc.VisibleModules())
         {
             var id = m.Id;
-            var b = Ui.Btn(m.Name(Loc.Rtl), () => _openKind(id, null), "ghost");
+            var b = Ui.Btn(m.Name(Loc.Ar), () => _openKind(id, null), "ghost");
             b.Margin = new Thickness(0, 0, 8, 8);
             grid.Children.Add(b);
         }

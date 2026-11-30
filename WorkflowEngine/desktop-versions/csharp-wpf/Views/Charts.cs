@@ -128,7 +128,7 @@ public static class Charts
                     var h = (H - T - B) * v[k] / mx;
                     dc.DrawRoundedRectangle(cols[k], null, new Rect(x0 + slot * 0.15 + k * (bw + 2), H - B - h, Math.Max(1, bw), Math.Max(0, h)), 3, 3);
                 }
-                Centered(dc, this, (Loc.Rtl ? Ar : En)[q.Mon - 1], 11, DimB, x0, H - B + 4, slot);
+                Centered(dc, this, (Loc.Ar ? Ar : En)[q.Mon - 1], 11, DimB, x0, H - B + 4, slot);
             }
             var lx = Loc.Rtl ? L + 4 : W - R - 250;
             var labs = new[] { _a, _b };

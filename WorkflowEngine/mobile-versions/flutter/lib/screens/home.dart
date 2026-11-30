@@ -59,7 +59,7 @@ class _HomeScreenState extends State<HomeScreen> {
         const SizedBox(height: 8),
         Wrap(spacing: 8, runSpacing: 8, children: [
           for (final m in mods)
-            ActionChip(label: Text(m.name(st.rtl)), onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => ErpKindsScreen(module: m)))),
+            ActionChip(label: Text(m.name(st.ar)), onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => ErpKindsScreen(module: m)))),
         ]),
       ]),
     );

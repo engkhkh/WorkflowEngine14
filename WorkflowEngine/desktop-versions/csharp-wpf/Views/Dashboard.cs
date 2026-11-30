@@ -98,7 +98,7 @@ public sealed class DashboardView : PageView
         foreach (var m in Loc.VisibleModules())
         {
             var id = m.Id;
-            var b = Ui.Btn(m.Name(Loc.Rtl), () => openKind(id, null), "ghost");
+            var b = Ui.Btn(m.Name(Loc.Ar), () => openKind(id, null), "ghost");
             b.Margin = new Thickness(0, 0, 8, 8);
             mg.Children.Add(b);
         }

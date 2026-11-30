@@ -8,7 +8,10 @@ public static class Loc
     private static Dictionary<string, Dictionary<string, string>> _dict = new();
     public static Catalog Catalog { get; private set; } = new();
     public static string Lang { get; private set; } = "en";
-    public static bool Rtl => Lang == "ar";
+    /// <summary>UI languages: code and name in its own language. Data labels (module/field names) exist in English and Arabic only.</summary>
+    public static readonly (string Code, string Name)[] Languages = { ("en", "English"), ("ar", "العربية"), ("fr", "Français"), ("es", "Español"), ("ur", "اردو"), ("de", "Deutsch"), ("it", "Italiano") };
+    public static bool Rtl => Lang == "ar" || Lang == "ur";
+    public static bool Ar => Lang == "ar";
     public static FlowDirection Flow => Rtl ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
 
     public static async Task Init()
@@ -18,7 +21,7 @@ public static class Loc
             _dict = JsonSerializer.Deserialize<Dictionary<string, Dictionary<string, string>>>(s, opt) ?? new();
         await using (var s = await FileSystem.OpenAppPackageFileAsync("catalog.json"))
             Catalog = JsonSerializer.Deserialize<Catalog>(s, opt) ?? new();
-        Lang = Preferences.Default.Get("wfe_maui_lang", "en") == "ar" ? "ar" : "en";
+        var saved = Preferences.Default.Get("wfe_maui_lang", "en"); Lang = Languages.Any(x => x.Code == saved) ? saved : "en";
     }
 
     public static void SetLang(string l) { Lang = l; Preferences.Default.Set("wfe_maui_lang", l); }

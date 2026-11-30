@@ -5,15 +5,19 @@ _DATA = Path(__file__).resolve().parent.parent / 'data'
 _dict = json.loads((_DATA / 'i18n.json').read_text(encoding='utf-8'))
 catalog = json.loads((_DATA / 'catalog.json').read_text(encoding='utf-8'))['modules']
 lang = 'en'
+# UI languages: code, name in its own language. Data labels (module/field names) exist in English and Arabic only;
+# the other languages show the English data label.
+LANGS = [('en', 'English'), ('ar', 'العربية'), ('fr', 'Français'), ('es', 'Español'), ('ur', 'اردو'), ('de', 'Deutsch'), ('it', 'Italiano')]
+_CODES = [c for c, _ in LANGS]
 
 
 def set_lang(l):
     global lang
-    lang = 'ar' if l == 'ar' else 'en'
+    lang = l if l in _CODES else 'en'
 
 
 def rtl():
-    return lang == 'ar'
+    return lang in ('ar', 'ur')
 
 
 def t(key, **vars):
@@ -24,4 +28,4 @@ def t(key, **vars):
 
 
 def name(o):
-    return o['ar'] if rtl() else o['en']
+    return o['ar'] if lang == 'ar' else o['en']

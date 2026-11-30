@@ -15,7 +15,7 @@ public class ErpModulesPage : ListPage
         foreach (var m in mods)
         {
             var mod = m;
-            Body.Children.Add(Ui.Card(Ui.Text(mod.Name(Loc.Rtl), 15, true), () => _ = Navigation.PushAsync(new ErpKindsPage(mod))));
+            Body.Children.Add(Ui.Card(Ui.Text(mod.Name(Loc.Ar), 15, true), () => _ = Navigation.PushAsync(new ErpKindsPage(mod))));
         }
         return Task.CompletedTask;
     }
@@ -24,7 +24,7 @@ public class ErpModulesPage : ListPage
 public class ErpKindsPage : ListPage
 {
     private readonly CatalogModule _m;
-    public ErpKindsPage(CatalogModule m) { _m = m; Title = m.Name(Loc.Rtl); }
+    public ErpKindsPage(CatalogModule m) { _m = m; Title = m.Name(Loc.Ar); }
 
     protected override Task Reload()
     {
@@ -32,7 +32,7 @@ public class ErpKindsPage : ListPage
         foreach (var k in _m.Kinds.Where(k => Api.I.Can(k.View)))
         {
             var kind = k;
-            Body.Children.Add(Ui.Card(Ui.Text(kind.Name(Loc.Rtl), 15, true), () => _ = Navigation.PushAsync(new ErpListPage(_m, kind))));
+            Body.Children.Add(Ui.Card(Ui.Text(kind.Name(Loc.Ar), 15, true), () => _ = Navigation.PushAsync(new ErpListPage(_m, kind))));
         }
         return Task.CompletedTask;
     }
@@ -48,7 +48,7 @@ public class ErpListPage : ListPage
 
     public ErpListPage(CatalogModule m, CatalogKind k)
     {
-        _m = m; _k = k; Title = k.Name(Loc.Rtl);
+        _m = m; _k = k; Title = k.Name(Loc.Ar);
     }
 
     private bool CanManage => Api.I.Can(_k.Manage) && !_k.ReadOnly;
@@ -147,9 +147,9 @@ public class ErpFormPage : ContentPage
             foreach (var a in acts)
             {
                 var act = a;
-                stack.Children.Add(Ui.Btn(act.Name(Loc.Rtl), async () =>
+                stack.Children.Add(Ui.Btn(act.Name(Loc.Ar), async () =>
                 {
-                    if (act.Danger && !await DisplayAlert(act.Name(Loc.Rtl) + "?", "", act.Name(Loc.Rtl), Loc.T("common.cancel"))) return;
+                    if (act.Danger && !await DisplayAlert(act.Name(Loc.Ar) + "?", "", act.Name(Loc.Ar), Loc.T("common.cancel"))) return;
                     var body = new JsonObject();
                     foreach (var key in act.Ask)
                     {

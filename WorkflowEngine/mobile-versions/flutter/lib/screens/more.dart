@@ -20,11 +20,10 @@ class MoreScreen extends StatelessWidget {
       Card(child: Padding(padding: const EdgeInsets.all(12), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(st.t('more.language'), style: const TextStyle(color: kDim)),
         const SizedBox(height: 8),
-        SegmentedButton<String>(
-          segments: const [ButtonSegment(value: 'en', label: Text('English')), ButtonSegment(value: 'ar', label: Text('العربية'))],
-          selected: {st.lang},
-          onSelectionChanged: (v) => st.setLang(v.first),
-        ),
+        Wrap(spacing: 8, runSpacing: 8, children: [
+          for (final l in AppState.languages)
+            ChoiceChip(label: Text(l.$2), selected: st.lang == l.$1, onSelected: (_) => st.setLang(l.$1)),
+        ]),
       ]))),
       Card(child: ListTile(title: Text(st.t('more.server')), subtitle: Text(Api.I.session?.server ?? ''))),
       const SizedBox(height: 8),

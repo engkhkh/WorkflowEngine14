@@ -11,7 +11,10 @@ public static class Loc
     private static readonly string LangFile = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "WorkflowErpWpf", "lang.txt");
     public static Catalog Catalog { get; private set; } = new();
     public static string Lang { get; private set; } = "en";
-    public static bool Rtl => Lang == "ar";
+    /// <summary>UI languages: code and name in its own language. Data labels (module/field names) exist in English and Arabic only.</summary>
+    public static readonly (string Code, string Name)[] Languages = { ("en", "English"), ("ar", "العربية"), ("fr", "Français"), ("es", "Español"), ("ur", "اردو"), ("de", "Deutsch"), ("it", "Italiano") };
+    public static bool Rtl => Lang == "ar" || Lang == "ur";
+    public static bool Ar => Lang == "ar";
     public static FlowDirection Flow => Rtl ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
 
     public static void Init()
@@ -19,7 +22,7 @@ public static class Loc
         var opt = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
         _dict = JsonSerializer.Deserialize<Dictionary<string, Dictionary<string, string>>>(ReadData("i18n.json"), opt) ?? new();
         Catalog = JsonSerializer.Deserialize<Catalog>(ReadData("catalog.json"), opt) ?? new();
-        try { Lang = File.Exists(LangFile) && File.ReadAllText(LangFile).Trim() == "ar" ? "ar" : "en"; } catch { Lang = "en"; }
+        try { var saved = File.Exists(LangFile) ? File.ReadAllText(LangFile).Trim() : "en"; Lang = Languages.Any(x => x.Code == saved) ? saved : "en"; } catch { Lang = "en"; }
     }
 
     /// <summary>The texts and the catalog are compiled into the program, so the single .exe runs on its own (a data folder next to it, if present, wins).</summary>

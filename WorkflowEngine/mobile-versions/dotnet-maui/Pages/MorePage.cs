@@ -17,9 +17,8 @@ public class MorePage : ListPage
             Children = { Ui.Text(Loc.T("more.signedInAs"), 12, false, Ui.Dim), Ui.Text(s?.DisplayName ?? "", 17, true), Ui.Text($"{s?.Username} · {s?.Role}", 13, false, Ui.Dim) }
         }));
         if (!string.IsNullOrEmpty(s?.TenantName)) Body.Children.Add(Ui.Card(Ui.Text($"{Loc.T("more.workspace")}: {s!.TenantName}")));
-        var row = new HorizontalStackLayout { Spacing = 8 };
-        row.Children.Add(Ui.Btn("English", () => Switch("en"), ghost: Loc.Lang != "en"));
-        row.Children.Add(Ui.Btn("العربية", () => Switch("ar"), ghost: Loc.Lang != "ar"));
+        var row = new FlexLayout { Wrap = Microsoft.Maui.Layouts.FlexWrap.Wrap };
+        foreach (var l in Loc.Languages) { var code = l.Code; row.Children.Add(Ui.Btn(l.Name, () => Switch(code), ghost: Loc.Lang != code)); }
         Body.Children.Add(Ui.Card(new VerticalStackLayout { Children = { Ui.Text(Loc.T("more.language"), 12, false, Ui.Dim), row } }));
         Body.Children.Add(Ui.Card(new VerticalStackLayout { Children = { Ui.Text(Loc.T("more.server"), 12, false, Ui.Dim), Ui.Text(s?.Server ?? "") } }));
         Body.Children.Add(Ui.Btn(Loc.T("more.signout"), () => Api.I.SignOut(), danger: true));

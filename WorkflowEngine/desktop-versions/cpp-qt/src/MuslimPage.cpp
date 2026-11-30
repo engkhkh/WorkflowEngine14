@@ -94,7 +94,7 @@ Store& ST() { static Store s; return s; }
 
 QString pname(int i) { return t("mus." + Prayer::prayers().at(i)); }
 QString countryName(const QString& cc) {
-    QLocale loc(I18n::rtl() ? "ar" : "en");
+    QLocale loc(I18n::ar() ? "ar" : "en");
     auto terr = QLocale::codeToTerritory(cc);
     return terr == QLocale::AnyTerritory ? cc : loc.territoryToString(terr);
 }
@@ -117,7 +117,7 @@ QString hijri(const Prayer::Day& today) {
     QCalendar cal(QCalendar::System::IslamicCivil);
     auto p = cal.partsFromDate(d);
     if (!p.isValid()) return {};
-    return QString("%1 %2 %3").arg(p.day).arg(cal.monthName(QLocale(I18n::rtl() ? "ar" : "en"), p.month, p.year)).arg(p.year);
+    return QString("%1 %2 %3").arg(p.day).arg(cal.monthName(QLocale(I18n::ar() ? "ar" : "en"), p.month, p.year)).arg(p.year);
 }
 }  // namespace
 
@@ -349,7 +349,7 @@ void PrayerTab::refresh() {
     auto nx = Prayer::next(now, s.dbl("lat"), s.dbl("lng"), s.str("tz"), s.opts());
     nextAt = nx.second;
     place->setText((s.str("city").isEmpty() ? t("mus.custom") : s.str("city")) + (s.str("cc").isEmpty() ? QString() : " · " + countryName(s.str("cc"))));
-    QLocale loc(I18n::rtl() ? "ar" : "en");
+    QLocale loc(I18n::ar() ? "ar" : "en");
     date->setText(QDateTime::fromMSecsSinceEpoch(now, QTimeZone(s.str("tz").toUtf8())).toString("dddd d MMMM yyyy").replace(QString("dddd"), "") + " · " + hijri(td));
     date->setText(loc.toString(QDateTime::fromMSecsSinceEpoch(now, QTimeZone(s.str("tz").toUtf8())).date(), "dddd d MMMM yyyy") + " · " + hijri(td));
     next->setText(QString("%1  <b>%2</b>  %3").arg(t("mus.next"), pname(nx.first), fmtTime(nx.second)));

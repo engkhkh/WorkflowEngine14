@@ -283,7 +283,7 @@ final class Pages2 {
                 Map<String, JTextField> edits = new LinkedHashMap<>();
                 for (Object f : fields) {
                     String k = Json.str(f);
-                    String title = k.equals("note") ? Json.str(a.get(I18n.rtl() ? "noteAr" : "noteEn")) : "";
+                    String title = k.equals("note") ? Json.str(a.get(I18n.ar() ? "noteAr" : "noteEn")) : "";
                     if (title.isEmpty()) title = t(k.equals("note") ? "erp.note" : k.equals("user") ? "erp.actUser" : k.equals("method") ? "erp.actMethod" : k.equals("amount") ? "erp.actHours" : "erp.actCost");
                     JTextField tf = new JTextField(k.equals("method") ? "Transfer" : (k.equals("amount") || k.equals("cost")) ? "0" : "");
                     edits.put(k, tf);
@@ -468,8 +468,9 @@ final class Pages2 {
             body.add(Ui.label(t("more.server") + ": " + a.server, "dim"));
             body.add(Box.createVerticalStrut(14));
             body.add(Ui.label(t("more.language"), "dim"));
-            body.add(Ui.row(Ui.button("English", () -> setLang.accept("en"), "en".equals(I18n.lang) ? null : "ghost"),
-                    Ui.button("العربية", () -> setLang.accept("ar"), "ar".equals(I18n.lang) ? null : "ghost")));
+            java.util.List<java.awt.Component> lb = new java.util.ArrayList<>();
+            for (String[] lg : I18n.LANGS) lb.add(Ui.button(lg[1], () -> setLang.accept(lg[0]), lg[0].equals(I18n.lang) ? null : "ghost"));
+            body.add(Ui.row(lb.toArray(new java.awt.Component[0])));
             body.add(Box.createVerticalStrut(14));
             body.add(Ui.row(Ui.button(t("more.signout"), signOut, "danger")));
             JPanel wrap = new JPanel(new BorderLayout());

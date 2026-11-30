@@ -99,7 +99,7 @@ void TrendChart::paintEvent(QPaintEvent*) {
             p.drawRoundedRect(QRectF(x0 + slot * 0.15 + k * (bw + 2), H - B - h, bw, qMax(h, 0.0)), 3, 3);
         }
         p.setPen(kDim);
-        p.drawText(QRectF(x0, H - B + 4, slot, 16), Qt::AlignCenter, I18n::rtl() ? QString::fromUtf16(ar[pts[i].month - 1]) : QString(en[pts[i].month - 1]));
+        p.drawText(QRectF(x0, H - B + 4, slot, 16), Qt::AlignCenter, I18n::ar() ? QString::fromUtf16(ar[pts[i].month - 1]) : QString(en[pts[i].month - 1]));
     }
     double x = I18n::rtl() ? L + 4 : W - R - 250;
     const QString labs[2] = {a, b};

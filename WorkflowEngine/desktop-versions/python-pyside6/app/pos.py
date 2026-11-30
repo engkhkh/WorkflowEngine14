@@ -436,7 +436,7 @@ class TillView(QWidget):
     @staticmethod
     def _ar():
         from app import i18n
-        return i18n.rtl()
+        return i18n.lang == 'ar'
 
     def update_queue(self):
         n = len(_offline_queue())
