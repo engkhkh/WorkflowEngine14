@@ -8,7 +8,7 @@ import { addIcons } from 'ionicons';
 import {
   businessOutline, gitBranchOutline, globeOutline, moonOutline, barChartOutline, sparklesOutline, sendOutline, logOutOutline,
   trendingUpOutline, cartOutline, cubeOutline, walletOutline, peopleOutline, settingsOutline, colorPaletteOutline, shieldCheckmarkOutline,
-  gitNetworkOutline, constructOutline, briefcaseOutline, locateOutline, layersOutline, buildOutline, keyOutline, storefrontOutline, gitBranchOutline as gitBranch2
+  gitNetworkOutline, constructOutline, briefcaseOutline, locateOutline, layersOutline, buildOutline, keyOutline, storefrontOutline, medkitOutline, gitBranchOutline as gitBranch2
 } from 'ionicons/icons';
 import { AuthService } from '../core/auth.service';
 import { I18nService } from '../core/i18n.service';
@@ -23,6 +23,7 @@ import { ERP_MODULES } from '../core/erp.models';
 import { HR_ANY } from '../core/hr.models';
 import { FIN_ANY } from '../core/fin.models';
 import { POS_ANY } from '../core/pos.models';
+import { HOS_ANY } from '../hospital/hospital.service';
 
 /** portal icon name -> Ionicon */
 const ICONS: Record<string, string> = { factory: 'construct-outline', briefcase: 'briefcase-outline', target: 'locate-outline', cart: 'cart-outline', globe: 'globe-outline',
@@ -111,6 +112,7 @@ export class MorePage {
     if (!L.isNavHidden('hr') && a.canAny(...HR_ANY)) out.push({ route: '/hr', title: 'module.hr', icon: 'people-outline' });
     if (!L.isNavHidden('finance') && (a.can('finance.view') || a.canAny(...FIN_ANY))) out.push({ route: '/finance', title: 'module.finance', icon: 'wallet-outline' });
     if (!L.isNavHidden('pos') && a.canAny(...POS_ANY)) out.push({ route: '/pos', title: 'module.pos', icon: ICONS['store'] });
+    if (!L.isNavHidden('hospital') && a.canAny(...HOS_ANY)) out.push({ route: '/hospital', title: 'module.hospital', icon: 'medkit-outline' });
     if (!L.isNavHidden('muslim') && a.can('mus.view')) out.push({ route: '/muslim', title: 'module.muslim', icon: 'moon-outline' });
     for (const m of Object.values(ERP_MODULES)) if (!L.isNavHidden(m.id) && a.canAny(...m.any)) out.push({ route: m.route, title: m.titleKey, icon: ICONS[m.icon] ?? 'apps-outline' });
     return out;
@@ -119,7 +121,7 @@ export class MorePage {
               private ai: AssistantService, private router: Router, public org: OrgService) {
     addIcons({ gitNetworkOutline, businessOutline, gitBranchOutline, globeOutline, moonOutline, barChartOutline, sparklesOutline, sendOutline, logOutOutline,
       trendingUpOutline, cartOutline, cubeOutline, walletOutline, peopleOutline, settingsOutline, colorPaletteOutline, shieldCheckmarkOutline,
-      constructOutline, briefcaseOutline, locateOutline, layersOutline, buildOutline, keyOutline, storefrontOutline });
+      constructOutline, briefcaseOutline, locateOutline, layersOutline, buildOutline, keyOutline, storefrontOutline, medkitOutline });
   }
   initials(n: string) { return n.split(/\s+/).map(p => p[0]).slice(0, 2).join('').toUpperCase(); }
   go(path: string) { this.router.navigate([path]); }

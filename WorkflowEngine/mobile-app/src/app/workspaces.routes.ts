@@ -3,6 +3,7 @@ import { authGuard, permGuard } from './core/auth.guard';
 import { HR_ANY } from './core/hr.models';
 import { FIN_ANY } from './core/fin.models';
 import { POS_ANY } from './core/pos.models';
+import { HOS_ANY } from './hospital/hospital.service';
 import { ERP_ROUTES } from './erp/erp.routes';
 
 /**
@@ -61,6 +62,26 @@ const finRoute: any = {
     ]
   };
 
+const hospitalRoute: any = {
+    // Hospital: every page is guarded by its own hos.* privilege (set per user in Admin > Users)
+    path: 'hospital', canActivate: [authGuard, permGuard(...HOS_ANY)],
+    loadComponent: () => import('./hospital/hospital-shell.component').then(m => m.HospitalShellComponent),
+    children: [
+      { path: '', pathMatch: 'full', loadComponent: () => import('./hospital/hospital-shell.component').then(m => m.HospitalHomeComponent) },
+      { path: 'overview', canActivate: [permGuard('hos.view', 'hos.reports.view')], loadComponent: () => import('./hospital/hos-dashboard.component').then(m => m.HosDashboardComponent) },
+      { path: 'patients', canActivate: [permGuard('hos.patients.view')], loadComponent: () => import('./hospital/hos-patients.component').then(m => m.HosPatientsComponent) },
+      { path: 'patients/:code', canActivate: [permGuard('hos.patients.view')], loadComponent: () => import('./hospital/hos-patient-file.component').then(m => m.HosPatientFileComponent) },
+      { path: 'appointments', canActivate: [permGuard('hos.appointments.view')], loadComponent: () => import('./hospital/hos-appointments.component').then(m => m.HosAppointmentsComponent) },
+      { path: 'visits', canActivate: [permGuard('hos.clinical.view')], loadComponent: () => import('./hospital/hos-visits.component').then(m => m.HosVisitsComponent) },
+      { path: 'visits/:id', canActivate: [permGuard('hos.clinical.view')], loadComponent: () => import('./hospital/hos-visit.component').then(m => m.HosVisitComponent) },
+      { path: 'lab', canActivate: [permGuard('hos.lab.view')], loadComponent: () => import('./hospital/hos-lab.component').then(m => m.HosLabComponent) },
+      { path: 'pharmacy', canActivate: [permGuard('hos.pharmacy.view')], loadComponent: () => import('./hospital/hos-pharmacy.component').then(m => m.HosPharmacyComponent) },
+      { path: 'wards', canActivate: [permGuard('hos.wards.view')], loadComponent: () => import('./hospital/hos-wards.component').then(m => m.HosWardsComponent) },
+      { path: 'billing', canActivate: [permGuard('hos.billing.view')], loadComponent: () => import('./hospital/hos-billing.component').then(m => m.HosBillingComponent) },
+      { path: 'setup', canActivate: [permGuard('hos.setup')], loadComponent: () => import('./hospital/hos-setup.component').then(m => m.HosSetupComponent) },
+    ]
+  };
+
 const muslimRoute: any = {
     // Muslim: prayer times (reminders, Qibla) and the Holy Quran as Mushaf pages
     path: 'muslim', canActivate: [authGuard, permGuard('mus.view')],
@@ -79,4 +100,4 @@ const wrap = (r: any) => ({
   children: [{ path: '', data: r.data, loadComponent: r.loadComponent, children: r.children }]
 });
 
-export const WORKSPACE_ROUTES: Routes = [hrRoute, posRoute, finRoute, muslimRoute, ...ERP_ROUTES].map(wrap);
+export const WORKSPACE_ROUTES: Routes = [hrRoute, posRoute, finRoute, hospitalRoute, muslimRoute, ...ERP_ROUTES].map(wrap);
