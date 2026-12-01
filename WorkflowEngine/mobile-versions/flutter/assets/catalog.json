@@ -945,6 +945,454 @@
       ]
     },
     {
+      "id": "ehs",
+      "en": "Health & Safety",
+      "ar": "الصحة والسلامة",
+      "kinds": [
+        {
+          "kind": "incident",
+          "en": "Incidents",
+          "ar": "الحوادث",
+          "view": "ehs.view",
+          "manage": "ehs.incidents.manage",
+          "readOnly": false,
+          "template": {
+            "title": "",
+            "date": "",
+            "type": "NearMiss",
+            "severity": "Minor",
+            "location": "",
+            "injured": "",
+            "description": "",
+            "rootCause": ""
+          },
+          "actions": [
+            {
+              "op": "investigate",
+              "en": "Investigate",
+              "ar": "بدء التحقيق",
+              "when": [
+                "Reported"
+              ],
+              "priv": "ehs.incidents.manage",
+              "ask": [
+                "user"
+              ]
+            },
+            {
+              "op": "actions",
+              "en": "Corrective action",
+              "ar": "إجراء تصحيحي",
+              "when": [
+                "Investigating"
+              ],
+              "priv": "ehs.incidents.manage",
+              "ask": [
+                "note"
+              ],
+              "noteEn": "Corrective action",
+              "noteAr": "الإجراء التصحيحي"
+            },
+            {
+              "op": "close",
+              "en": "Close",
+              "ar": "إغلاق",
+              "when": [
+                "ActionPending"
+              ],
+              "priv": "ehs.incidents.approve"
+            }
+          ]
+        },
+        {
+          "kind": "risk",
+          "en": "Hazards",
+          "ar": "المخاطر",
+          "view": "ehs.view",
+          "manage": "ehs.risks.manage",
+          "readOnly": false,
+          "template": {
+            "title": "",
+            "area": "",
+            "hazard": "",
+            "likelihood": 3,
+            "impact": 3,
+            "controls": "",
+            "reviewDate": ""
+          },
+          "actions": [
+            {
+              "op": "control",
+              "en": "Mark controlled",
+              "ar": "تحت السيطرة",
+              "when": [
+                "Open"
+              ],
+              "priv": "ehs.risks.manage",
+              "ask": [
+                "note"
+              ],
+              "noteEn": "Mitigation",
+              "noteAr": "المعالجة"
+            },
+            {
+              "op": "close",
+              "en": "Close",
+              "ar": "إغلاق",
+              "when": [
+                "Controlled"
+              ],
+              "priv": "ehs.risks.manage"
+            }
+          ]
+        },
+        {
+          "kind": "permit",
+          "en": "Work permits",
+          "ar": "تصاريح العمل",
+          "view": "ehs.view",
+          "manage": "ehs.permits.manage",
+          "readOnly": false,
+          "template": {
+            "title": "",
+            "type": "General",
+            "location": "",
+            "validFrom": "",
+            "validTo": "",
+            "contractor": "",
+            "hazards": "",
+            "precautions": ""
+          },
+          "actions": [
+            {
+              "op": "approve",
+              "en": "Approve",
+              "ar": "اعتماد",
+              "when": [
+                "Requested"
+              ],
+              "priv": "ehs.permits.approve"
+            },
+            {
+              "op": "reject",
+              "en": "Reject",
+              "ar": "رفض",
+              "when": [
+                "Requested"
+              ],
+              "priv": "ehs.permits.approve",
+              "ask": [
+                "note"
+              ],
+              "danger": true,
+              "noteEn": "Reason",
+              "noteAr": "السبب"
+            },
+            {
+              "op": "start",
+              "en": "Start",
+              "ar": "بدء",
+              "when": [
+                "Approved"
+              ],
+              "priv": "ehs.permits.manage"
+            },
+            {
+              "op": "close",
+              "en": "Close",
+              "ar": "إغلاق",
+              "when": [
+                "Active"
+              ],
+              "priv": "ehs.permits.manage",
+              "ask": [
+                "note"
+              ],
+              "noteEn": "Note",
+              "noteAr": "ملاحظة"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "grc",
+      "en": "Risk & Compliance",
+      "ar": "المخاطر والامتثال",
+      "kinds": [
+        {
+          "kind": "risk",
+          "en": "Risk register",
+          "ar": "سجل المخاطر",
+          "view": "grc.view",
+          "manage": "grc.risks.manage",
+          "readOnly": false,
+          "template": {
+            "title": "",
+            "category": "Operational",
+            "description": "",
+            "likelihood": 3,
+            "impact": 3,
+            "owner": "",
+            "reviewDate": ""
+          },
+          "actions": [
+            {
+              "op": "mitigate",
+              "en": "Start mitigation",
+              "ar": "بدء المعالجة",
+              "when": [
+                "Open"
+              ],
+              "priv": "grc.risks.manage",
+              "ask": [
+                "note"
+              ],
+              "noteEn": "Mitigation",
+              "noteAr": "المعالجة"
+            },
+            {
+              "op": "accept",
+              "en": "Accept risk",
+              "ar": "قبول المخاطرة",
+              "when": [
+                "Open",
+                "Mitigating"
+              ],
+              "priv": "grc.risks.approve",
+              "ask": [
+                "note"
+              ],
+              "danger": true,
+              "noteEn": "Reason",
+              "noteAr": "السبب"
+            },
+            {
+              "op": "close",
+              "en": "Close",
+              "ar": "إغلاق",
+              "when": [
+                "Mitigating",
+                "Accepted"
+              ],
+              "priv": "grc.risks.manage"
+            }
+          ]
+        },
+        {
+          "kind": "control",
+          "en": "Controls",
+          "ar": "الضوابط",
+          "view": "grc.view",
+          "manage": "grc.controls.manage",
+          "readOnly": false,
+          "template": {
+            "title": "",
+            "objective": "",
+            "type": "Preventive",
+            "frequency": "Quarterly",
+            "owner": ""
+          },
+          "actions": [
+            {
+              "op": "pass",
+              "en": "Pass test",
+              "ar": "اجتياز الاختبار",
+              "when": [
+                "Active"
+              ],
+              "priv": "grc.controls.manage"
+            },
+            {
+              "op": "fail",
+              "en": "Fail test",
+              "ar": "رسوب الاختبار",
+              "when": [
+                "Active"
+              ],
+              "priv": "grc.controls.manage",
+              "ask": [
+                "note"
+              ],
+              "danger": true,
+              "noteEn": "What failed",
+              "noteAr": "ما الذي فشل"
+            }
+          ]
+        },
+        {
+          "kind": "finding",
+          "en": "Findings",
+          "ar": "الملاحظات",
+          "view": "grc.view",
+          "manage": "grc.findings.manage",
+          "readOnly": false,
+          "template": {
+            "title": "",
+            "source": "",
+            "severity": "Medium",
+            "description": "",
+            "dueDate": "",
+            "owner": ""
+          },
+          "actions": [
+            {
+              "op": "remediate",
+              "en": "Start remediation",
+              "ar": "بدء المعالجة التصحيحية",
+              "when": [
+                "Open"
+              ],
+              "priv": "grc.findings.manage",
+              "ask": [
+                "user",
+                "note"
+              ],
+              "noteEn": "Action plan",
+              "noteAr": "خطة العمل"
+            },
+            {
+              "op": "close",
+              "en": "Close",
+              "ar": "إغلاق",
+              "when": [
+                "Open",
+                "Remediating"
+              ],
+              "priv": "grc.findings.approve",
+              "ask": [
+                "note"
+              ],
+              "noteEn": "Resolution",
+              "noteAr": "الحل"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lms",
+      "en": "Learning",
+      "ar": "التدريب",
+      "kinds": [
+        {
+          "kind": "course",
+          "en": "Courses",
+          "ar": "الدورات",
+          "view": "lms.view",
+          "manage": "lms.courses.manage",
+          "readOnly": false,
+          "template": {
+            "title": "",
+            "category": "",
+            "hours": 1,
+            "mandatory": false,
+            "validityMonths": 0,
+            "description": ""
+          }
+        },
+        {
+          "kind": "session",
+          "en": "Sessions",
+          "ar": "الجلسات",
+          "view": "lms.view",
+          "manage": "lms.sessions.manage",
+          "readOnly": false,
+          "template": {
+            "course": "",
+            "date": "",
+            "endDate": "",
+            "trainer": "",
+            "location": "",
+            "capacity": 10,
+            "price": 0
+          },
+          "actions": [
+            {
+              "op": "complete",
+              "en": "Complete",
+              "ar": "إكمال",
+              "when": [
+                "Planned"
+              ],
+              "priv": "lms.sessions.manage"
+            },
+            {
+              "op": "cancel",
+              "en": "Cancel",
+              "ar": "إلغاء",
+              "when": [
+                "Planned"
+              ],
+              "priv": "lms.sessions.manage",
+              "ask": [
+                "note"
+              ],
+              "danger": true,
+              "noteEn": "Reason",
+              "noteAr": "السبب"
+            }
+          ]
+        },
+        {
+          "kind": "enrollment",
+          "en": "Enrollments",
+          "ar": "التسجيلات",
+          "view": "lms.view",
+          "manage": "lms.enroll",
+          "readOnly": false,
+          "template": {
+            "session": "",
+            "employee": ""
+          },
+          "actions": [
+            {
+              "op": "complete",
+              "en": "Complete (score)",
+              "ar": "إكمال (الدرجة)",
+              "when": [
+                "Enrolled"
+              ],
+              "priv": "lms.sessions.manage",
+              "ask": [
+                "amount"
+              ]
+            },
+            {
+              "op": "fail",
+              "en": "Fail",
+              "ar": "رسوب",
+              "when": [
+                "Enrolled"
+              ],
+              "priv": "lms.sessions.manage",
+              "ask": [
+                "note"
+              ],
+              "danger": true,
+              "noteEn": "Note",
+              "noteAr": "ملاحظة"
+            },
+            {
+              "op": "cancel",
+              "en": "Cancel",
+              "ar": "إلغاء",
+              "when": [
+                "Enrolled"
+              ],
+              "priv": "lms.enroll",
+              "ask": [
+                "note"
+              ],
+              "danger": true,
+              "noteEn": "Reason",
+              "noteAr": "السبب"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "prj",
       "en": "Projects",
       "ar": "المشاريع",

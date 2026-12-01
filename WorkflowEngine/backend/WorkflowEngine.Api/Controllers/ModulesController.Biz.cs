@@ -31,7 +31,7 @@ public class BizActDto
 /// </summary>
 public partial class ModulesController
 {
-    private static bool IsBiz(string module) => module is "so" or "hd" or "sub" or "exp" or "qa" or "flt";
+    private static bool IsBiz(string module) => module is "so" or "hd" or "sub" or "exp" or "qa" or "flt" or "ehs" or "grc" or "lms";
 
     private sealed record BK(string View, string Manage, string Prefix, string Default, string[] Statuses, string[]? Req = null, string[]? NonNeg = null,
         bool Act = false, bool Sys = false, string[]? Final = null, string[]? EditIn = null, string[]? Keep = null);
@@ -73,6 +73,26 @@ public partial class ModulesController
         [("flt", "driver")] = new("flt.view", "flt.drivers.manage", "DRV", "Active", new[] { "Active", "Inactive" }, new[] { "name" }),
         [("flt", "vehicle")] = new("flt.view", "flt.vehicles.manage", "VEH", "Active", new[] { "Active", "InService", "Retired" }, new[] { "plate" }, new[] { "odometer" }, Keep: new string[0]),
         [("flt", "fuel")] = new("flt.view", "flt.logs.manage", "FUL", "Logged", new[] { "Logged" }, new[] { "vehicle", "date" }, new[] { "liters", "pricePerLiter", "odometer" }),
+        // ---- health & safety
+        [("ehs", "incident")] = new("ehs.view", "ehs.incidents.manage", "INC", "Reported", new[] { "Reported", "Investigating", "ActionPending", "Closed" }, new[] { "title", "date" }, null,
+            Act: true, Final: new[] { "Closed" }, EditIn: new[] { "Reported", "Investigating" }, Keep: new[] { "owner", "investigationStartedAt", "correctiveAction", "closedAt", "closedBy" }),
+        [("ehs", "risk")] = new("ehs.view", "ehs.risks.manage", "HZR", "Open", new[] { "Open", "Controlled", "Closed" }, new[] { "title", "likelihood", "impact" }, null,
+            Act: true, Final: new[] { "Closed" }, Keep: new[] { "mitigation", "score", "level" }),
+        [("ehs", "permit")] = new("ehs.view", "ehs.permits.manage", "PTW", "Requested", new[] { "Requested", "Approved", "Active", "Closed", "Rejected" }, new[] { "title", "type", "location", "validFrom", "validTo" }, null,
+            Act: true, Final: new[] { "Closed", "Rejected" }, EditIn: new[] { "Requested" }, Keep: new[] { "approvedBy", "approvedAt", "rejectReason", "startedAt", "closedAt", "closedBy", "closeNote" }),
+        // ---- risk & compliance
+        [("grc", "risk")] = new("grc.view", "grc.risks.manage", "RSK", "Open", new[] { "Open", "Mitigating", "Accepted", "Closed" }, new[] { "title", "likelihood", "impact" }, null,
+            Act: true, Final: new[] { "Closed" }, Keep: new[] { "mitigation", "acceptedBy", "acceptReason", "acceptedAt", "score", "level" }),
+        [("grc", "control")] = new("grc.view", "grc.controls.manage", "CTL", "Active", new[] { "Active", "Inactive" }, new[] { "title" }, null,
+            Act: true, Keep: new[] { "lastTested", "result", "testedBy", "lastFinding" }),
+        [("grc", "finding")] = new("grc.view", "grc.findings.manage", "FND", "Open", new[] { "Open", "Remediating", "Closed" }, new[] { "title" }, null,
+            Act: true, Final: new[] { "Closed" }, Keep: new[] { "owner", "actionPlan", "closedAt", "closedBy", "resolution", "raisedFrom" }),
+        // ---- learning
+        [("lms", "course")] = new("lms.view", "lms.courses.manage", "CRS", "Active", new[] { "Active", "Inactive" }, new[] { "title" }, new[] { "hours", "validityMonths" }),
+        [("lms", "session")] = new("lms.view", "lms.sessions.manage", "SES", "Planned", new[] { "Planned", "Done", "Cancelled" }, new[] { "course", "date", "capacity" }, new[] { "price" },
+            Act: true, Final: new[] { "Done", "Cancelled" }, EditIn: new[] { "Planned" }, Keep: new[] { "completedAt", "cancelReason" }),
+        [("lms", "enrollment")] = new("lms.view", "lms.enroll", "ENR", "Enrolled", new[] { "Enrolled", "Completed", "Failed", "Cancelled" }, new[] { "session", "employee" }, null,
+            Act: true, Final: new[] { "Completed", "Failed", "Cancelled" }, EditIn: new[] { "Enrolled" }, Keep: new[] { "course", "completedAt", "completedBy", "score", "expiresAt", "cancelReason" }),
         [("flt", "service")] = new("flt.view", "flt.service.manage", "SRV", "Scheduled", new[] { "Scheduled", "InProgress", "Done", "Cancelled" }, new[] { "vehicle", "type" }, new[] { "cost", "odometer" },
             Act: true, Final: new[] { "Done", "Cancelled" }, EditIn: new[] { "Scheduled" }, Keep: new[] { "startedAt", "completedAt", "cost" }),
     };
@@ -226,6 +246,8 @@ public partial class ModulesController
                 if (await BizByCode(tenantId, "qa", "plan", FinJson.S(d, "plan")) == null) return $"Inspection plan {FinJson.S(d, "plan")} doesn't exist.";
                 if (d.ValueKind == JsonValueKind.Object && d.TryGetProperty("qty", out _) && FinJson.D(d, "qty") <= 0) return "The inspected quantity must be above zero.";
                 break;
+            case ("ehs" or "grc" or "lms", _):
+                return await ValidateSap(tenantId, module, kind, r, d);
             case ("flt", "vehicle"):
                 {
                     var plate = FinJson.S(d, "plate").Trim();
@@ -271,6 +293,10 @@ public partial class ModulesController
             ("exp", "claim", "approve" or "reject") => "exp.approve",
             ("exp", "claim", "pay") => "exp.pay",
             ("qa", "ncr", "close") => "qa.ncr.approve",
+            ("ehs", "incident", "close") => "ehs.incidents.approve",
+            ("ehs", "permit", "approve" or "reject") => "ehs.permits.approve",
+            ("grc", "risk", "accept") => "grc.risks.approve",
+            ("grc", "finding", "close") => "grc.findings.approve",
             _ => bk.Manage
         };
         if (!await Has(need)) return Forbid();
@@ -543,6 +569,13 @@ public partial class ModulesController
                         var v = await BizByCode(tenantId, "flt", "vehicle", FinJson.S(d, "vehicle"), true);
                         if (v != null && v.Status == "InService" && rec.Status == "InProgress") { v.Status = "Active"; v.UpdatedAt = now; }
                         rec.Status = "Cancelled"; rec.Data = FinJson.WithValues(rec.Data, new() { ["resolution"] = note });
+                        break;
+                    }
+                case ("ehs" or "grc" or "lms", _, _):
+                    {
+                        var err = await ActSap(tenantId, kind, op, rec, d, b, note, now, module);
+                        if (err == "404") return NotFound();
+                        if (err != null) return Bad(err);
                         break;
                     }
                 default:

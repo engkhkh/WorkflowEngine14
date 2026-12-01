@@ -23,7 +23,7 @@ const PRIORITIES = ['Low', 'Normal', 'High', 'Urgent'];
 const PERIODS = ['Monthly', 'Quarterly', 'SemiAnnual', 'Annual'];
 const PILL: Record<string, 'approved' | 'rejected' | 'pending' | 'canceled'> = {
   Confirmed: 'approved', PartiallyDelivered: 'pending', Delivered: 'approved', Invoiced: 'approved', Done: 'approved', Returned: 'canceled',
-  Assigned: 'pending', InProgress: 'pending', Waiting: 'pending', Resolved: 'approved', Closed: 'canceled', Scheduled: 'pending',
+  Assigned: 'pending', InProgress: 'pending', Waiting: 'pending', Resolved: 'approved', Closed: 'canceled', Scheduled: 'pending', Reported: 'rejected', ActionPending: 'pending', Controlled: 'approved', Mitigating: 'pending', Accepted: 'approved', Requested: 'pending', Remediating: 'pending', Planned: 'pending', Enrolled: 'pending', Completed: 'approved',
   Expired: 'canceled', Paused: 'canceled', Paid: 'approved', Unpaid: 'pending', Void: 'canceled', Submitted: 'pending', Approved: 'approved', Rejected: 'rejected',
   Passed: 'approved', Failed: 'rejected', Investigating: 'pending', Corrected: 'approved', Open: 'rejected', InService: 'pending', Retired: 'canceled', Logged: 'approved',
 };
@@ -87,7 +87,7 @@ export class BizPageComponent implements OnInit {
     this.erp.users().subscribe(u => this.users.set(u));
     this.erp.lookup(this.module, 'customers', co).subscribe({ next: l => this.lk.update(x => ({ ...x, customers: l })), error: () => undefined });
     if (this.module === 'so' || this.module === 'qa') this.erp.loadItems(this.module, co).subscribe();
-    const refs: Partial<Record<ErpModule, ErpKind[]>> = { so: ['pricelist'], hd: ['contract', 'ticket'], sub: ['plan'], exp: ['category'], qa: ['plan'], flt: ['vehicle', 'driver'] };
+    const refs: Partial<Record<ErpModule, ErpKind[]>> = { so: ['pricelist'], hd: ['contract', 'ticket'], sub: ['plan'], exp: ['category'], qa: ['plan'], flt: ['vehicle', 'driver'], lms: ['course', 'session'], grc: ['control'] };
     for (const k of refs[this.module] ?? []) this.erp.refresh(this.module, k, co).subscribe();
     this.sections = this.build(`${this.module}/${this.page}`);
   }
@@ -107,6 +107,7 @@ export class BizPageComponent implements OnInit {
   private custOpts = () => (this.lk()['customers'] ?? []).map(c => ({ value: c.code, label: c.name ? `${c.code} · ${c.name}` : c.code }));
   private refOpts = (kind: ErpKind, nameKey: string, activeOnly = true) => () => this.erp.ref(this.module, kind, this.ctx.company())
     .filter(c => !activeOnly || (c.status !== 'Inactive' && c.status !== 'Retired')).map(c => ({ value: c.code ?? '', label: `${c.code} · ${c.data[nameKey] ?? ''}` }));
+  private sessionOpts = () => this.erp.ref(this.module, 'session', this.ctx.company()).filter(c => c.status === 'Planned').map(c => ({ value: c.code ?? '', label: `${c.code} · ${c.data['course'] ?? ''} · ${c.data['date'] ?? ''}` }));
   private itemOpts = () => this.erp.items().map(i => ({ value: i.sku, label: `${i.sku} · ${i.name}` }));
   private fmtDate = (v: any) => String(v ?? '').slice(0, 16).replace('T', ' ');
   /** customer: a pick-list of the finance customers when there are some, otherwise free text */
@@ -297,6 +298,89 @@ export class BizPageComponent implements OnInit {
           f('type', { type: 'select', required: true, table: true, def: 'Oil change', options: this.opts(['Oil change', 'Tires', 'Brakes', 'Inspection', 'Repair', 'Other']) }),
           f('date', { type: 'date', table: true, def: today() }), f('odometer', { type: 'number', def: 0 }), f('vendor'), f('cost', { type: 'money', table: true, def: 0 }), f('nextDueDate', { type: 'date', table: true }),
           this.statusField(['Scheduled', 'InProgress', 'Done', 'Cancelled'], 'Scheduled', true), notes()],
+      }];
+    }
+    return this.buildSap(key);
+  }
+
+  /** Health & safety (ehs), Risk & compliance (grc) and Learning (lms): the modules added from the SAP comparison */
+  private buildSap(key: string): Section[] {
+    const f = this.f; const code = this.code; const notes = () => f('notes', { type: 'textarea' }); const can = this.can;
+    const owner = (): ErpField => ({ key: 'owner', label: 'biz.f.owner', table: true, calc: r => this.userName(r.data['owner']) });
+    const likelihood = () => f('likelihood', { type: 'number', required: true, def: 3, hint: 'biz.scaleHint' });
+    const impact = () => f('impact', { type: 'number', required: true, def: 3, hint: 'biz.scaleHint' });
+    const score = (): ErpField[] => [{ key: 'score', label: 'biz.f.score', type: 'number', table: true, calc: r => Number(r.data['score']) || 0 },
+      { key: 'level', label: 'biz.f.level', table: true, calc: r => { const v = String(r.data['level'] ?? ''); const k = 'erp.o.' + v; const x = this.i18n.t(k); return x === k ? v : x; } }];
+    switch (key) {
+      // ---------------------------------------------------------------- health & safety
+      case 'ehs/incidents': return [{
+        kind: 'incident', canManage: can('ehs.incidents.manage'), newLabel: 'biz.new.incident', emptyKey: 'common.noData', scopeBranch: true, statuses: ['Reported', 'Investigating', 'ActionPending', 'Closed'], editable: r => r.status === 'Reported' || r.status === 'Investigating',
+        actions: [this.act('investigate', ['Reported'], 'ehs.incidents.manage', ['user']), this.act('actions', ['Investigating'], 'ehs.incidents.manage', ['note'], false, 'biz.f.correctiveAction'),
+          this.act('close', ['ActionPending'], 'ehs.incidents.approve')],
+        fields: [code(), f('title', { required: true, table: true }), f('date', { type: 'date', required: true, table: true, def: today() }),
+          f('type', { type: 'select', table: true, def: 'NearMiss', options: this.opts(['Injury', 'NearMiss', 'Illness', 'Environmental', 'Property', 'Other']) }),
+          f('severity', { type: 'select', table: true, def: 'Minor', options: this.opts(['Minor', 'Moderate', 'Major', 'Fatal']) }), f('location', { table: true }), f('injured'),
+          f('description', { type: 'textarea' }), f('rootCause', { type: 'textarea' }), owner(), { key: 'correctiveAction', label: 'biz.f.correctiveAction', calc: r => r.data['correctiveAction'] ?? '' },
+          this.statusField(['Reported', 'Investigating', 'ActionPending', 'Closed'], 'Reported', true)],
+      }];
+      case 'ehs/risks': return [{
+        kind: 'risk', canManage: can('ehs.risks.manage'), newLabel: 'biz.new.hazard', emptyKey: 'common.noData', scopeBranch: true, statuses: ['Open', 'Controlled', 'Closed'], editable: r => r.status !== 'Closed',
+        actions: [this.act('control', ['Open'], 'ehs.risks.manage', ['note'], false, 'biz.f.mitigation'), this.act('close', ['Controlled'], 'ehs.risks.manage')],
+        fields: [code(), f('title', { required: true, table: true }), f('area', { table: true }), f('hazard', { type: 'textarea' }), likelihood(), impact(), ...score(),
+          f('controls', { type: 'textarea' }), f('reviewDate', { type: 'date' }), this.statusField(['Open', 'Controlled', 'Closed'], 'Open', true)],
+      }];
+      case 'ehs/permits': return [{
+        kind: 'permit', canManage: can('ehs.permits.manage'), newLabel: 'biz.new.permit', emptyKey: 'common.noData', scopeBranch: true, statuses: ['Requested', 'Approved', 'Active', 'Closed', 'Rejected'], editable: r => r.status === 'Requested',
+        actions: [this.act('approve', ['Requested'], 'ehs.permits.approve', [], false, 'biz.m.note', r => r.createdBy !== this.me()), this.act('reject', ['Requested'], 'ehs.permits.approve', ['note'], true, 'biz.m.reason'),
+          this.act('start', ['Approved'], 'ehs.permits.manage'), this.act('close', ['Active'], 'ehs.permits.manage', ['note'])],
+        fields: [code(), f('title', { required: true, table: true }), f('type', { type: 'select', required: true, table: true, def: 'General', options: this.opts(['HotWork', 'ConfinedSpace', 'Electrical', 'Height', 'Excavation', 'General']) }),
+          f('location', { required: true, table: true }), f('validFrom', { type: 'date', required: true, table: true, def: today() }), f('validTo', { type: 'date', required: true, table: true, def: today() }),
+          f('contractor'), f('hazards', { type: 'textarea' }), f('precautions', { type: 'textarea' }), { key: 'rejectReason', label: 'biz.f.rejectReason', calc: r => r.data['rejectReason'] ?? '' },
+          this.statusField(['Requested', 'Approved', 'Active', 'Closed', 'Rejected'], 'Requested', true)],
+      }];
+      // ---------------------------------------------------------------- risk & compliance
+      case 'grc/risks': return [{
+        kind: 'risk', canManage: can('grc.risks.manage'), newLabel: 'biz.new.risk', emptyKey: 'common.noData', scopeBranch: true, statuses: ['Open', 'Mitigating', 'Accepted', 'Closed'], editable: r => r.status !== 'Closed',
+        actions: [this.act('mitigate', ['Open'], 'grc.risks.manage', ['note'], false, 'biz.f.mitigation'), this.act('accept', ['Open', 'Mitigating'], 'grc.risks.approve', ['note'], true, 'biz.m.reason'),
+          this.act('close', ['Mitigating', 'Accepted'], 'grc.risks.manage')],
+        fields: [code(), f('title', { required: true, table: true }), f('category', { type: 'select', table: true, def: 'Operational', options: this.opts(['Strategic', 'Operational', 'Financial', 'Compliance', 'IT', 'Reputation']) }),
+          f('description', { type: 'textarea' }), likelihood(), impact(), ...score(), { key: 'owner', label: 'biz.f.owner', type: 'select', options: this.userOpts },
+          f('reviewDate', { type: 'date', table: true }), { key: 'mitigation', label: 'biz.f.mitigation', calc: r => r.data['mitigation'] ?? '' }, this.statusField(['Open', 'Mitigating', 'Accepted', 'Closed'], 'Open', true)],
+      }];
+      case 'grc/controls': return [{
+        kind: 'control', canManage: can('grc.controls.manage'), newLabel: 'biz.new.control', emptyKey: 'common.noData', statuses: ACTIVE,
+        actions: [this.act('pass', ['Active'], 'grc.controls.manage'), this.act('fail', ['Active'], 'grc.controls.manage', ['note'], true, 'biz.f.whatFailed')],
+        fields: [code(), f('title', { required: true, table: true }), f('objective', { type: 'textarea' }), f('type', { type: 'select', table: true, def: 'Preventive', options: this.opts(['Preventive', 'Detective', 'Corrective']) }),
+          f('frequency', { type: 'select', table: true, def: 'Quarterly', options: this.opts(['Daily', 'Weekly', 'Monthly', 'Quarterly', 'Annual']) }), { key: 'owner', label: 'biz.f.owner', type: 'select', options: this.userOpts },
+          { key: 'lastTested', label: 'biz.f.lastTested', table: true, calc: r => r.data['lastTested'] ?? '' }, { key: 'result', label: 'biz.f.result', table: true, calc: r => r.data['result'] ?? '' },
+          this.statusField(ACTIVE, 'Active')],
+      }];
+      case 'grc/findings': return [{
+        kind: 'finding', canManage: can('grc.findings.manage'), newLabel: 'biz.new.finding', emptyKey: 'common.noData', scopeBranch: true, statuses: ['Open', 'Remediating', 'Closed'], editable: r => r.status !== 'Closed',
+        actions: [this.act('remediate', ['Open'], 'grc.findings.manage', ['user', 'note'], false, 'biz.f.actionPlan'), this.act('close', ['Open', 'Remediating'], 'grc.findings.approve', ['note'], false, 'biz.f.resolution')],
+        fields: [code(), f('title', { required: true, table: true }), f('source', { table: true }), f('severity', { type: 'select', table: true, def: 'Medium', options: this.opts(['Low', 'Medium', 'High', 'Critical']) }),
+          f('description', { type: 'textarea' }), f('dueDate', { type: 'date', table: true }), owner(), { key: 'actionPlan', label: 'biz.f.actionPlan', calc: r => r.data['actionPlan'] ?? '' },
+          { key: 'resolution', label: 'biz.f.resolution', calc: r => r.data['resolution'] ?? '' }, this.statusField(['Open', 'Remediating', 'Closed'], 'Open', true)],
+      }];
+      // ---------------------------------------------------------------- learning
+      case 'lms/courses': return [{
+        kind: 'course', canManage: can('lms.courses.manage'), newLabel: 'biz.new.course', emptyKey: 'common.noData', statuses: ACTIVE,
+        fields: [code(), f('title', { required: true, table: true }), f('category', { table: true }), f('hours', { type: 'number', table: true, def: 1 }), f('mandatory', { type: 'bool', table: true }),
+          f('validityMonths', { type: 'number', def: 0, hint: 'biz.validityHint' }), f('description', { type: 'textarea' }), this.statusField(ACTIVE, 'Active')],
+      }];
+      case 'lms/sessions': return [{
+        kind: 'session', canManage: can('lms.sessions.manage'), newLabel: 'biz.new.session', emptyKey: 'common.noData', scopeBranch: true, statuses: ['Planned', 'Done', 'Cancelled'], editable: r => r.status === 'Planned',
+        actions: [this.act('complete', ['Planned'], 'lms.sessions.manage'), this.act('cancel', ['Planned'], 'lms.sessions.manage', ['note'], true, 'biz.m.reason')],
+        fields: [code(), f('course', { type: 'select', required: true, table: true, options: this.refOpts('course', 'title') }), f('date', { type: 'date', required: true, table: true, def: today() }), f('endDate', { type: 'date' }),
+          f('trainer', { table: true }), f('location'), f('capacity', { type: 'number', required: true, table: true, def: 10 }), f('price', { type: 'money', def: 0 }),
+          this.statusField(['Planned', 'Done', 'Cancelled'], 'Planned', true), notes()],
+      }];
+      case 'lms/enrollments': return [{
+        kind: 'enrollment', canManage: can('lms.enroll'), newLabel: 'biz.new.enrollment', emptyKey: 'common.noData', scopeBranch: true, statuses: ['Enrolled', 'Completed', 'Failed', 'Cancelled'], editable: r => r.status === 'Enrolled',
+        actions: [this.act('complete', ['Enrolled'], 'lms.sessions.manage', ['amount']), this.act('fail', ['Enrolled'], 'lms.sessions.manage', ['note'], true, 'biz.m.note'), this.act('cancel', ['Enrolled'], 'lms.enroll', ['note'], true, 'biz.m.reason')],
+        fields: [code(), f('session', { type: 'select', required: true, table: true, options: this.sessionOpts }), f('employee', { type: 'select', required: true, table: true, options: this.userOpts }),
+          { key: 'course', label: 'biz.f.course', table: true, calc: r => r.data['course'] ?? '' }, { key: 'score', label: 'biz.f.score', type: 'number', table: true, calc: r => r.data['score'] ?? '' },
+          { key: 'expiresAt', label: 'biz.f.expiresAt', table: true, calc: r => r.data['expiresAt'] ?? '' }, this.statusField(['Enrolled', 'Completed', 'Failed', 'Cancelled'], 'Enrolled', true)],
       }];
     }
     return [];

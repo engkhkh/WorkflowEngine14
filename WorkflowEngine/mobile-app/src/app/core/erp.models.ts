@@ -2,7 +2,7 @@
  * Manufacturing, Projects and CRM data model (mirrors backend/.../Models/Modules.cs and Controllers/ModulesController.cs).
  * Every row is an ErpRec: Module / Kind / Code / Company / Branch / Status / Ref are columns, the rest is in `data`.
  */
-export type ErpModule = 'mfg' | 'prj' | 'crm' | 'proc' | 'scm' | 'wh' | 'ast' | 'pay' | 'epm' | 'bpm' | 'int' | 'bi' | 'arc' | 're' | 'gov' | 'so' | 'hd' | 'sub' | 'exp' | 'qa' | 'flt';
+export type ErpModule = 'mfg' | 'prj' | 'crm' | 'proc' | 'scm' | 'wh' | 'ast' | 'pay' | 'epm' | 'bpm' | 'int' | 'bi' | 'arc' | 're' | 'gov' | 'so' | 'hd' | 'sub' | 'exp' | 'qa' | 'flt' | 'ehs' | 'grc' | 'lms';
 
 export type ErpKind =
   | 'bom' | 'workcenter' | 'machine' | 'workorder' | 'inspection' | 'maintenance' | 'plan'
@@ -13,6 +13,7 @@ export type ErpKind =
   | 'category' | 'incoming' | 'outgoing' | 'document' | 'appointment' | 'visitor' | 'todo'
   | 'property' | 'unit' | 'owner' | 'tenant' | 'lease' | 'installment' | 'sale' | 'request'
   | 'audit' | 'rule' | 'approval' | 'delegation' | 'customfield' | 'lot' | 'trackrule'
+  | 'incident' | 'risk' | 'permit' | 'control' | 'finding' | 'course' | 'session' | 'enrollment'
   | 'pricelist' | 'order' | 'delivery' | 'sla' | 'ticket' | 'visit' | 'subscription' | 'invoice' | 'claim' | 'ncr' | 'vehicle' | 'driver' | 'fuel' | 'service'
   | 'setting';
 
@@ -161,6 +162,27 @@ export const ERP_MODULES: Record<ErpModule, ErpModuleDef> = {
       n('overview', 'bar-chart', ['flt.reports.view'], 'flt'), n('vehicles', 'box', ['flt.view'], 'flt'), n('drivers', 'users', ['flt.view'], 'flt'), n('fuel', 'trending-up', ['flt.view'], 'flt'), n('service', 'wrench', ['flt.view'], 'flt'),
     ],
     any: ['flt.view', 'flt.vehicles.manage', 'flt.drivers.manage', 'flt.logs.manage', 'flt.service.manage', 'flt.reports.view', 'flt.setup'],
+  },
+  ehs: {
+    id: 'ehs', route: '/ehs', icon: 'shield', color: '#dc2626', titleKey: 'module.ehs', subKey: 'ehs.sub',
+    nav: [
+      n('overview', 'bar-chart', ['ehs.reports.view'], 'ehs'), n('incidents', 'alert', ['ehs.view'], 'ehs'), n('risks', 'shield', ['ehs.view'], 'ehs'), n('permits', 'clipboard', ['ehs.view'], 'ehs'),
+    ],
+    any: ['ehs.view', 'ehs.incidents.manage', 'ehs.incidents.approve', 'ehs.risks.manage', 'ehs.permits.manage', 'ehs.permits.approve', 'ehs.reports.view'],
+  },
+  grc: {
+    id: 'grc', route: '/grc', icon: 'check-square', color: '#7c3aed', titleKey: 'module.grc', subKey: 'grc.sub',
+    nav: [
+      n('overview', 'bar-chart', ['grc.reports.view'], 'grc'), n('risks', 'shield', ['grc.view'], 'grc'), n('controls', 'check-square', ['grc.view'], 'grc'), n('findings', 'alert', ['grc.view'], 'grc'),
+    ],
+    any: ['grc.view', 'grc.risks.manage', 'grc.risks.approve', 'grc.controls.manage', 'grc.findings.manage', 'grc.findings.approve', 'grc.reports.view'],
+  },
+  lms: {
+    id: 'lms', route: '/learning', icon: 'book', color: '#0891b2', titleKey: 'module.lms', subKey: 'lms.sub',
+    nav: [
+      n('overview', 'bar-chart', ['lms.reports.view'], 'lms'), n('courses', 'book', ['lms.view'], 'lms'), n('sessions', 'users', ['lms.view'], 'lms'), n('enrollments', 'check-square', ['lms.view'], 'lms'),
+    ],
+    any: ['lms.view', 'lms.courses.manage', 'lms.sessions.manage', 'lms.enroll', 'lms.reports.view'],
   },
   mfg: {
     id: 'mfg', route: '/mfg', icon: 'factory', color: '#f97316', titleKey: 'module.mfg', subKey: 'mfg.sub',

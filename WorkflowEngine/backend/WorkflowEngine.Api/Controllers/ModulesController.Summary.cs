@@ -138,6 +138,7 @@ public partial class ModulesController
             case "arc": ArcSummary(s, all, today); break;
             case "re": ReSummary(s, all, today); break;
             case "so": case "hd": case "sub": case "exp": case "qa": case "flt": BizSummary(s, module, all, today); break;
+            case "ehs": case "grc": case "lms": SapSummary(s, module, all, today); break;
             default: return null;
         }
         return s;

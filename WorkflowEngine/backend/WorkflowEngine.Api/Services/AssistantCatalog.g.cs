@@ -85,5 +85,14 @@ public static class AssistantCatalog
         new("flt", "driver", "flt.view", "Drivers", "السائقون", "driver", "Fleet", "الأسطول"),
         new("flt", "fuel", "flt.view", "Fuel logs", "سجلات الوقود", "fuel log", "Fleet", "الأسطول"),
         new("flt", "service", "flt.view", "Vehicle service", "صيانة المركبات", "vehicle service", "Fleet", "الأسطول"),
+        new("ehs", "incident", "ehs.view", "Safety incidents", "حوادث السلامة", "safety incident", "Health & safety", "الصحة والسلامة"),
+        new("ehs", "risk", "ehs.view", "Hazard assessments", "تقييم المخاطر", "hazard assessment", "Health & safety", "الصحة والسلامة"),
+        new("ehs", "permit", "ehs.view", "Permits to work", "تصاريح العمل", "permit to work", "Health & safety", "الصحة والسلامة"),
+        new("grc", "risk", "grc.view", "Risk register", "سجل المخاطر", "risk", "Risk & compliance", "المخاطر والامتثال"),
+        new("grc", "control", "grc.view", "Controls", "الضوابط", "control", "Risk & compliance", "المخاطر والامتثال"),
+        new("grc", "finding", "grc.view", "Audit findings", "ملاحظات التدقيق", "finding", "Risk & compliance", "المخاطر والامتثال"),
+        new("lms", "course", "lms.view", "Courses", "الدورات", "course", "Learning", "التعلم والتدريب"),
+        new("lms", "session", "lms.view", "Training sessions", "الجلسات التدريبية", "training session", "Learning", "التعلم والتدريب"),
+        new("lms", "enrollment", "lms.view", "Enrollments", "التسجيلات", "enrollment", "Learning", "التعلم والتدريب"),
     };
 }
