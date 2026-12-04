@@ -23,7 +23,7 @@ const PRIORITIES = ['Low', 'Normal', 'High', 'Urgent'];
 const PERIODS = ['Monthly', 'Quarterly', 'SemiAnnual', 'Annual'];
 const PILL: Record<string, 'approved' | 'rejected' | 'pending' | 'canceled'> = {
   Confirmed: 'approved', PartiallyDelivered: 'pending', Delivered: 'approved', Invoiced: 'approved', Done: 'approved', Returned: 'canceled',
-  Assigned: 'pending', InProgress: 'pending', Waiting: 'pending', Resolved: 'approved', Closed: 'canceled', Scheduled: 'pending', Reported: 'rejected', ActionPending: 'pending', Controlled: 'approved', Mitigating: 'pending', Accepted: 'approved', Requested: 'pending', Remediating: 'pending', Planned: 'pending', Enrolled: 'pending', Completed: 'approved',
+  Assigned: 'pending', InProgress: 'pending', Waiting: 'pending', Resolved: 'approved', Closed: 'canceled', Scheduled: 'pending', Reported: 'rejected', ActionPending: 'pending', Controlled: 'approved', Mitigating: 'pending', Accepted: 'approved', Requested: 'pending', Remediating: 'pending', Planned: 'pending', Enrolled: 'pending', Completed: 'approved', Blocked: 'rejected', Sent: 'approved', Proposed: 'pending', Released: 'approved',
   Expired: 'canceled', Paused: 'canceled', Paid: 'approved', Unpaid: 'pending', Void: 'canceled', Submitted: 'pending', Approved: 'approved', Rejected: 'rejected',
   Passed: 'approved', Failed: 'rejected', Investigating: 'pending', Corrected: 'approved', Open: 'rejected', InService: 'pending', Retired: 'canceled', Logged: 'approved',
 };
@@ -87,7 +87,7 @@ export class BizPageComponent implements OnInit {
     this.erp.users().subscribe(u => this.users.set(u));
     this.erp.lookup(this.module, 'customers', co).subscribe({ next: l => this.lk.update(x => ({ ...x, customers: l })), error: () => undefined });
     if (this.module === 'so' || this.module === 'qa') this.erp.loadItems(this.module, co).subscribe();
-    const refs: Partial<Record<ErpModule, ErpKind[]>> = { so: ['pricelist'], hd: ['contract', 'ticket'], sub: ['plan'], exp: ['category'], qa: ['plan'], flt: ['vehicle', 'driver'], lms: ['course', 'session'], grc: ['control'] };
+    const refs: Partial<Record<ErpModule, ErpKind[]>> = { so: ['pricelist'], hd: ['contract', 'ticket'], sub: ['plan'], exp: ['category'], qa: ['plan'], flt: ['vehicle', 'driver'], lms: ['course', 'session'], grc: ['control'], crd: ['limit'] };
     for (const k of refs[this.module] ?? []) this.erp.refresh(this.module, k, co).subscribe();
     this.sections = this.build(`${this.module}/${this.page}`);
   }
@@ -361,6 +361,36 @@ export class BizPageComponent implements OnInit {
         fields: [code(), f('title', { required: true, table: true }), f('source', { table: true }), f('severity', { type: 'select', table: true, def: 'Medium', options: this.opts(['Low', 'Medium', 'High', 'Critical']) }),
           f('description', { type: 'textarea' }), f('dueDate', { type: 'date', table: true }), owner(), { key: 'actionPlan', label: 'biz.f.actionPlan', calc: r => r.data['actionPlan'] ?? '' },
           { key: 'resolution', label: 'biz.f.resolution', calc: r => r.data['resolution'] ?? '' }, this.statusField(['Open', 'Remediating', 'Closed'], 'Open', true)],
+      }];
+      // ---------------------------------------------------------------- credit & collections
+      case 'crd/limits': return [{
+        kind: 'limit', canManage: can('crd.limits.manage'), newLabel: 'biz.new.limit', emptyKey: 'common.noData', statuses: ['Active', 'Blocked'], editable: () => true,
+        actions: [this.act('refresh', ['Active', 'Blocked'], 'crd.limits.manage'), this.act('block', ['Active'], 'crd.limits.manage', ['note'], true, 'biz.f.blockedReason'), this.act('release', ['Blocked'], 'crd.limits.manage')],
+        fields: [code(), ...this.customerFields(), f('creditLimit', { type: 'money', required: true, table: true, def: 0 }),
+          { key: 'exposure', label: 'biz.f.exposure', table: true, calc: r => r.data['exposure'] ?? '' }, { key: 'available', label: 'biz.f.available', table: true, calc: r => r.data['available'] ?? '' },
+          { key: 'utilization', label: 'biz.f.utilization', table: true, calc: r => r.data['utilization'] != null ? r.data['utilization'] + '%' : '' }, { key: 'overdue', label: 'biz.f.overdueAmt', table: true, calc: r => r.data['overdue'] ?? '' },
+          { key: 'blockedReason', label: 'biz.f.blockedReason', calc: r => r.data['blockedReason'] ?? '' }, this.statusField(['Active', 'Blocked'], 'Active', true), notes()],
+      }];
+      case 'crd/dunning': return [{
+        kind: 'dunrun', title: 'crd.sec.runs', canManage: can('crd.dunning.manage'), newLabel: 'biz.new.dunrun', emptyKey: 'common.noData', statuses: ['Draft', 'Done'], editable: r => r.status === 'Draft',
+        actions: [this.act('run', ['Draft'], 'crd.dunning.manage')],
+        fields: [code(), f('asOf', { type: 'date', table: true, def: today() }), f('minDays', { type: 'number', table: true, def: 1 }), f('autoBlock', { type: 'bool', table: true }),
+          { key: 'created', label: 'biz.f.created', table: true, calc: r => r.data['created'] ?? '' }, { key: 'blocked', label: 'biz.f.blockedCount', table: true, calc: r => r.data['blocked'] ?? '' },
+          { key: 'amount', label: 'biz.f.amount', table: true, calc: r => r.data['amount'] ?? '' }, this.statusField(['Draft', 'Done'], 'Draft', true)],
+      }, {
+        kind: 'notice', title: 'crd.sec.notices', canManage: false, newLabel: 'biz.new.notice', emptyKey: 'common.noData', statuses: ['Open', 'Sent', 'Cancelled'],
+        actions: [this.act('send', ['Open'], 'crd.dunning.manage', ['note'], false, 'biz.f.channel'), this.act('cancel', ['Open', 'Sent'], 'crd.dunning.manage', ['note'], true, 'biz.m.reason')],
+        fields: [code(), { key: 'customer', label: 'biz.f.customer', table: true, calc: r => r.data['customer'] ?? '' }, { key: 'invoice', label: 'biz.f.invoice', table: true, calc: r => r.data['invoice'] ?? '' },
+          { key: 'amount', label: 'biz.f.amount', table: true, calc: r => r.data['amount'] ?? '' }, { key: 'daysOverdue', label: 'biz.f.daysOverdue', table: true, calc: r => r.data['daysOverdue'] ?? '' },
+          { key: 'level', label: 'biz.f.dunLevel', table: true, calc: r => r.data['level'] ?? '' }, this.statusField(['Open', 'Sent', 'Cancelled'], 'Open', true)],
+      }];
+      case 'crd/payruns': return [{
+        kind: 'payrun', canManage: can('crd.payruns.manage'), newLabel: 'biz.new.payrun', emptyKey: 'common.noData', statuses: ['Draft', 'Proposed', 'Approved', 'Released', 'Cancelled'], editable: r => r.status === 'Draft' || r.status === 'Proposed',
+        actions: [this.act('propose', ['Draft', 'Proposed'], 'crd.payruns.manage'), this.act('approve', ['Proposed'], 'crd.payruns.approve', [], false, 'biz.m.note', r => r.createdBy !== this.me() && r.data['proposedBy'] !== this.me()),
+          this.act('release', ['Approved'], 'crd.payruns.manage'), this.act('cancel', ['Draft', 'Proposed', 'Approved'], 'crd.payruns.manage', ['note'], true, 'biz.m.reason')],
+        fields: [code(), f('payDate', { type: 'date', required: true, table: true, def: today() }), { key: 'count', label: 'biz.f.invoicesCount', table: true, calc: r => r.data['count'] ?? '' },
+          { key: 'total', label: 'biz.f.total', table: true, calc: r => r.data['total'] ?? '' }, { key: 'items', label: 'biz.f.invoices', calc: r => ((r.data['items'] as any[]) ?? []).map(i => i.invoice).join(', ') },
+          { key: 'approvedBy', label: 'biz.f.approvedBy', table: true, calc: r => this.userName(r.data['approvedBy']) }, this.statusField(['Draft', 'Proposed', 'Approved', 'Released', 'Cancelled'], 'Draft', true), notes()],
       }];
       // ---------------------------------------------------------------- learning
       case 'lms/courses': return [{

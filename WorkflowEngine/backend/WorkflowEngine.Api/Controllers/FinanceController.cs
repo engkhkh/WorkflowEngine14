@@ -112,6 +112,12 @@ internal static class FinJson
             foreach (var x in l.EnumerateArray()) yield return x;
     }
 
+    public static IEnumerable<JsonElement> Lines2(JsonElement e, string key)
+    {
+        if (e.ValueKind == JsonValueKind.Object && e.TryGetProperty(key, out var l) && l.ValueKind == JsonValueKind.Array)
+            foreach (var x in l.EnumerateArray()) yield return x;
+    }
+
     public static string WithValues(string json, Dictionary<string, object?> values)
     {
         var dict = new Dictionary<string, JsonElement>();

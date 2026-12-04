@@ -51,6 +51,7 @@ public static class Permissions
         ("quality",    new[] { "qa.view", "qa.inspections.manage", "qa.ncr.manage", "qa.ncr.approve", "qa.reports.view", "qa.setup" }),
         ("ehs",        new[] { "ehs.view", "ehs.incidents.manage", "ehs.incidents.approve", "ehs.risks.manage", "ehs.permits.manage", "ehs.permits.approve", "ehs.reports.view" }),
         ("grc",        new[] { "grc.view", "grc.risks.manage", "grc.risks.approve", "grc.controls.manage", "grc.findings.manage", "grc.findings.approve", "grc.reports.view" }),
+        ("credit",     new[] { "crd.view", "crd.limits.manage", "crd.dunning.manage", "crd.payruns.manage", "crd.payruns.approve", "crd.reports.view" }),
         ("learning",   new[] { "lms.view", "lms.courses.manage", "lms.sessions.manage", "lms.enroll", "lms.reports.view" }),
         ("fleet",      new[] { "flt.view", "flt.vehicles.manage", "flt.drivers.manage", "flt.logs.manage", "flt.service.manage", "flt.reports.view", "flt.setup" }),
         ("governance", new[] { "gov.view", "gov.audit.view", "gov.rules.manage", "gov.approvals.admin", "gov.delegate", "gov.fields.manage", "gov.lock.manage", "gov.lock.override", "gov.zatca.manage", "gov.vat.view" }),
@@ -134,6 +135,8 @@ public static class Permissions
         // health & safety, risk & compliance and learning presets
         ["ehs-officer"] = new[] { "ehs.view", "ehs.incidents.manage", "ehs.incidents.approve", "ehs.risks.manage", "ehs.permits.manage", "ehs.permits.approve", "ehs.reports.view", "dashboard.view", "hr.self", "cal.view", "exp.view", "exp.claims.manage", TasksAct },
         ["compliance-officer"] = new[] { "grc.view", "grc.risks.manage", "grc.risks.approve", "grc.controls.manage", "grc.findings.manage", "grc.findings.approve", "grc.reports.view", "gov.view", "dashboard.view", "hr.self", "cal.view", "exp.view", "exp.claims.manage", TasksAct },
+        ["credit-controller"] = new[] { "crd.view", "crd.limits.manage", "crd.dunning.manage", "crd.payruns.manage", "crd.reports.view", "finance.view", "finance.ar.view", "finance.ap.view", "dashboard.view", "hr.self", "cal.view", "exp.view", "exp.claims.manage", TasksAct },
+        ["payment-approver"] = new[] { "crd.view", "crd.payruns.approve", "crd.reports.view", "finance.view", "finance.ap.view", "dashboard.view", "hr.self", "cal.view", TasksAct },
         ["training-coordinator"] = new[] { "lms.view", "lms.courses.manage", "lms.sessions.manage", "lms.enroll", "lms.reports.view", "hr.view", "dashboard.view", "hr.self", "cal.view", "exp.view", "exp.claims.manage", TasksAct },
         ["fleet-manager"] = new[] { "flt.view", "flt.vehicles.manage", "flt.drivers.manage", "flt.logs.manage", "flt.service.manage", "flt.reports.view", "dashboard.view", "hr.self", "cal.view", "exp.view", "exp.claims.manage", TasksAct },
         ["hr"] = HrAll.Concat(new[] { "prj.view", "prj.time.log", "pay.self", "pay.view", "pay.payslips.view", "pay.run.manage", "pay.reports.view", "pay.setup", "dashboard.view", TasksAct, DocumentsViewAll, "reports.view", "assistant.use" }).ToArray(),

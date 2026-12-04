@@ -31,7 +31,7 @@ public class BizActDto
 /// </summary>
 public partial class ModulesController
 {
-    private static bool IsBiz(string module) => module is "so" or "hd" or "sub" or "exp" or "qa" or "flt" or "ehs" or "grc" or "lms";
+    private static bool IsBiz(string module) => module is "so" or "hd" or "sub" or "exp" or "qa" or "flt" or "ehs" or "grc" or "lms" or "crd";
 
     private sealed record BK(string View, string Manage, string Prefix, string Default, string[] Statuses, string[]? Req = null, string[]? NonNeg = null,
         bool Act = false, bool Sys = false, string[]? Final = null, string[]? EditIn = null, string[]? Keep = null);
@@ -93,6 +93,15 @@ public partial class ModulesController
             Act: true, Final: new[] { "Done", "Cancelled" }, EditIn: new[] { "Planned" }, Keep: new[] { "completedAt", "cancelReason" }),
         [("lms", "enrollment")] = new("lms.view", "lms.enroll", "ENR", "Enrolled", new[] { "Enrolled", "Completed", "Failed", "Cancelled" }, new[] { "session", "employee" }, null,
             Act: true, Final: new[] { "Completed", "Failed", "Cancelled" }, EditIn: new[] { "Enrolled" }, Keep: new[] { "course", "completedAt", "completedBy", "score", "expiresAt", "cancelReason" }),
+        // ---- credit & collections
+        [("crd", "limit")] = new("crd.view", "crd.limits.manage", "CL", "Active", new[] { "Active", "Blocked" }, new[] { "customer", "creditLimit" }, new[] { "creditLimit" },
+            Act: true, EditIn: new[] { "Active", "Blocked" }, Keep: new[] { "receivables", "overdue", "openOrders", "exposure", "available", "utilization", "refreshedAt", "blockedReason", "blockedBy", "blockedAt", "releasedBy", "releasedAt" }),
+        [("crd", "dunrun")] = new("crd.view", "crd.dunning.manage", "DUN", "Draft", new[] { "Draft", "Done" }, null, new[] { "minDays" },
+            Act: true, Final: new[] { "Done" }, EditIn: new[] { "Draft" }, Keep: new[] { "ranAt", "ranBy", "created", "skipped", "blocked", "amount" }),
+        [("crd", "notice")] = new("crd.view", "crd.dunning.manage", "DN", "Open", new[] { "Open", "Sent", "Cancelled" }, null, null,
+            Act: true, Sys: true, Final: new[] { "Cancelled" }, EditIn: new[] { "Open" }, Keep: new[] { "customer", "invoice", "amount", "dueDate", "daysOverdue", "level", "run", "sentAt", "sentBy", "channel", "cancelReason" }),
+        [("crd", "payrun")] = new("crd.view", "crd.payruns.manage", "PAY", "Draft", new[] { "Draft", "Proposed", "Approved", "Released", "Cancelled" }, new[] { "payDate" }, null,
+            Act: true, Final: new[] { "Released", "Cancelled" }, EditIn: new[] { "Draft", "Proposed" }, Keep: new[] { "items", "count", "total", "proposedAt", "proposedBy", "approvedAt", "approvedBy", "releasedAt", "releasedBy", "cancelReason" }),
         [("flt", "service")] = new("flt.view", "flt.service.manage", "SRV", "Scheduled", new[] { "Scheduled", "InProgress", "Done", "Cancelled" }, new[] { "vehicle", "type" }, new[] { "cost", "odometer" },
             Act: true, Final: new[] { "Done", "Cancelled" }, EditIn: new[] { "Scheduled" }, Keep: new[] { "startedAt", "completedAt", "cost" }),
     };
@@ -248,6 +257,8 @@ public partial class ModulesController
                 break;
             case ("ehs" or "grc" or "lms", _):
                 return await ValidateSap(tenantId, module, kind, r, d);
+            case ("crd", _):
+                return await ValidateCred(tenantId, kind, r, d);
             case ("flt", "vehicle"):
                 {
                     var plate = FinJson.S(d, "plate").Trim();
@@ -297,6 +308,7 @@ public partial class ModulesController
             ("ehs", "permit", "approve" or "reject") => "ehs.permits.approve",
             ("grc", "risk", "accept") => "grc.risks.approve",
             ("grc", "finding", "close") => "grc.findings.approve",
+            ("crd", "payrun", "approve") => "crd.payruns.approve",
             _ => bk.Manage
         };
         if (!await Has(need)) return Forbid();
@@ -316,6 +328,7 @@ public partial class ModulesController
                 case ("so", "order", "confirm"):
                     if (rec.Status != "Draft") return Bad("Only a draft order can be confirmed.");
                     if (!FinJson.Lines(d).Any()) return Bad("The order has no lines.");
+                    { var creditErr = await CreditCheck(tenantId, FinJson.S(d, "customer"), FinJson.D(d, "total"), rec.Id); if (creditErr != null) return Bad(creditErr); }
                     rec.Status = "Confirmed"; rec.Data = FinJson.WithValues(rec.Data, new() { ["confirmedAt"] = now, ["confirmedBy"] = Username });
                     break;
                 case ("so", "order", "deliver"):
@@ -569,6 +582,13 @@ public partial class ModulesController
                         var v = await BizByCode(tenantId, "flt", "vehicle", FinJson.S(d, "vehicle"), true);
                         if (v != null && v.Status == "InService" && rec.Status == "InProgress") { v.Status = "Active"; v.UpdatedAt = now; }
                         rec.Status = "Cancelled"; rec.Data = FinJson.WithValues(rec.Data, new() { ["resolution"] = note });
+                        break;
+                    }
+                case ("crd", _, _):
+                    {
+                        var err = await ActCred(tenantId, kind, op, rec, d, b, note, now);
+                        if (err == "404") return NotFound();
+                        if (err != null) return Bad(err);
                         break;
                     }
                 case ("ehs" or "grc" or "lms", _, _):

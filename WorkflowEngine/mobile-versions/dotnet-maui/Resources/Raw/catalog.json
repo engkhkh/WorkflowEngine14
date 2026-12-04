@@ -1393,6 +1393,186 @@
       ]
     },
     {
+      "id": "crd",
+      "en": "Credit & Collections",
+      "ar": "الائتمان والتحصيل",
+      "kinds": [
+        {
+          "kind": "limit",
+          "en": "Credit limits",
+          "ar": "حدود الائتمان",
+          "view": "crd.view",
+          "manage": "crd.limits.manage",
+          "readOnly": false,
+          "template": {
+            "customer": "",
+            "creditLimit": 0,
+            "notes": ""
+          },
+          "actions": [
+            {
+              "op": "refresh",
+              "en": "Refresh exposure",
+              "ar": "تحديث التعرض",
+              "when": [
+                "Active",
+                "Blocked"
+              ],
+              "priv": "crd.limits.manage"
+            },
+            {
+              "op": "block",
+              "en": "Block customer",
+              "ar": "حظر العميل",
+              "when": [
+                "Active"
+              ],
+              "priv": "crd.limits.manage",
+              "ask": [
+                "note"
+              ],
+              "danger": true,
+              "noteEn": "Reason for blocking",
+              "noteAr": "سبب الحظر"
+            },
+            {
+              "op": "release",
+              "en": "Release",
+              "ar": "إصدار",
+              "when": [
+                "Blocked"
+              ],
+              "priv": "crd.limits.manage"
+            }
+          ]
+        },
+        {
+          "kind": "dunrun",
+          "en": "Dunning runs",
+          "ar": "عمليات المطالبة",
+          "view": "crd.view",
+          "manage": "crd.dunning.manage",
+          "readOnly": false,
+          "template": {
+            "asOf": "",
+            "minDays": 1,
+            "autoBlock": false
+          },
+          "actions": [
+            {
+              "op": "run",
+              "en": "Run dunning",
+              "ar": "تشغيل المطالبة",
+              "when": [
+                "Draft"
+              ],
+              "priv": "crd.dunning.manage"
+            }
+          ]
+        },
+        {
+          "kind": "notice",
+          "en": "Dunning notices",
+          "ar": "إشعارات المطالبة",
+          "view": "crd.view",
+          "manage": "crd.dunning.manage",
+          "readOnly": false,
+          "template": {},
+          "actions": [
+            {
+              "op": "send",
+              "en": "Send notice",
+              "ar": "إرسال الإشعار",
+              "when": [
+                "Open"
+              ],
+              "priv": "crd.dunning.manage",
+              "ask": [
+                "note"
+              ],
+              "noteEn": "Sent by (post, email ...)",
+              "noteAr": "أُرسل عبر (بريد، إيميل ...)"
+            },
+            {
+              "op": "cancel",
+              "en": "Cancel",
+              "ar": "إلغاء",
+              "when": [
+                "Open",
+                "Sent"
+              ],
+              "priv": "crd.dunning.manage",
+              "ask": [
+                "note"
+              ],
+              "danger": true,
+              "noteEn": "Reason",
+              "noteAr": "السبب"
+            }
+          ]
+        },
+        {
+          "kind": "payrun",
+          "en": "Payment runs",
+          "ar": "دفعات الموردين",
+          "view": "crd.view",
+          "manage": "crd.payruns.manage",
+          "readOnly": false,
+          "template": {
+            "payDate": "",
+            "notes": ""
+          },
+          "actions": [
+            {
+              "op": "propose",
+              "en": "Propose invoices",
+              "ar": "اقتراح الفواتير",
+              "when": [
+                "Draft",
+                "Proposed"
+              ],
+              "priv": "crd.payruns.manage"
+            },
+            {
+              "op": "approve",
+              "en": "Approve",
+              "ar": "اعتماد",
+              "when": [
+                "Proposed"
+              ],
+              "priv": "crd.payruns.approve"
+            },
+            {
+              "op": "release",
+              "en": "Release",
+              "ar": "إصدار",
+              "when": [
+                "Approved"
+              ],
+              "priv": "crd.payruns.manage"
+            },
+            {
+              "op": "cancel",
+              "en": "Cancel",
+              "ar": "إلغاء",
+              "when": [
+                "Draft",
+                "Proposed",
+                "Approved"
+              ],
+              "priv": "crd.payruns.manage",
+              "ask": [
+                "note"
+              ],
+              "danger": true,
+              "noteEn": "Reason",
+              "noteAr": "السبب"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "prj",
       "en": "Projects",
       "ar": "المشاريع",

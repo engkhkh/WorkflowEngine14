@@ -2,7 +2,7 @@
  * Manufacturing, Projects and CRM data model (mirrors backend/.../Models/Modules.cs and Controllers/ModulesController.cs).
  * Every row is an ErpRec: Module / Kind / Code / Company / Branch / Status / Ref are columns, the rest is in `data`.
  */
-export type ErpModule = 'mfg' | 'prj' | 'crm' | 'proc' | 'scm' | 'wh' | 'ast' | 'pay' | 'epm' | 'bpm' | 'int' | 'bi' | 'arc' | 're' | 'gov' | 'so' | 'hd' | 'sub' | 'exp' | 'qa' | 'flt' | 'ehs' | 'grc' | 'lms';
+export type ErpModule = 'mfg' | 'prj' | 'crm' | 'proc' | 'scm' | 'wh' | 'ast' | 'pay' | 'epm' | 'bpm' | 'int' | 'bi' | 'arc' | 're' | 'gov' | 'so' | 'hd' | 'sub' | 'exp' | 'qa' | 'flt' | 'ehs' | 'grc' | 'lms' | 'crd';
 
 export type ErpKind =
   | 'bom' | 'workcenter' | 'machine' | 'workorder' | 'inspection' | 'maintenance' | 'plan'
@@ -15,7 +15,7 @@ export type ErpKind =
   | 'pricelist' | 'order' | 'delivery' | 'sla' | 'ticket' | 'visit' | 'subscription' | 'invoice' | 'claim' | 'ncr' | 'vehicle' | 'driver' | 'fuel' | 'service'
   | 'setting'
   | 'audit' | 'rule' | 'approval' | 'delegation' | 'customfield' | 'lot' | 'trackrule'
-  | 'incident' | 'risk' | 'permit' | 'control' | 'finding' | 'course' | 'session' | 'enrollment';
+  | 'incident' | 'risk' | 'permit' | 'control' | 'finding' | 'course' | 'session' | 'enrollment' | 'limit' | 'dunrun' | 'notice' | 'payrun';
 
 export interface ErpRec<D = Record<string, any>> {
   id: string; module: ErpModule; kind: ErpKind; code?: string | null; company?: string | null; branch?: string | null;
@@ -183,6 +183,13 @@ export const ERP_MODULES: Record<ErpModule, ErpModuleDef> = {
       n('overview', 'bar-chart', ['lms.reports.view'], 'lms'), n('courses', 'book', ['lms.view'], 'lms'), n('sessions', 'users', ['lms.view'], 'lms'), n('enrollments', 'check-square', ['lms.view'], 'lms'),
     ],
     any: ['lms.view', 'lms.courses.manage', 'lms.sessions.manage', 'lms.enroll', 'lms.reports.view'],
+  },
+  crd: {
+    id: 'crd', route: '/credit', icon: 'credit-card', color: '#b45309', titleKey: 'module.crd', subKey: 'crd.sub',
+    nav: [
+      n('overview', 'bar-chart', ['crd.reports.view'], 'crd'), n('limits', 'shield', ['crd.view'], 'crd'), n('dunning', 'send', ['crd.view'], 'crd'), n('payruns', 'wallet', ['crd.view'], 'crd'),
+    ],
+    any: ['crd.view', 'crd.limits.manage', 'crd.dunning.manage', 'crd.payruns.manage', 'crd.payruns.approve', 'crd.reports.view'],
   },
   mfg: {
     id: 'mfg', route: '/mfg', icon: 'factory', color: '#f97316', titleKey: 'module.mfg', subKey: 'mfg.sub',

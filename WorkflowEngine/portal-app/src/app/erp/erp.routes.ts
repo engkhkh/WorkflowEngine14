@@ -9,7 +9,7 @@ const overview: Loader = () => import('./erp-overview.component').then(m => m.Er
 const setup: Loader = () => import('./erp-setup.component').then(m => m.ErpSetupComponent);
 /** Sales orders, Helpdesk, Subscriptions, Expenses, Quality and Fleet share one config-driven page */
 const biz: Loader = () => import('./biz-page.component').then(m => m.BizPageComponent);
-const BIZ = new Set(['so', 'hd', 'sub', 'exp', 'qa', 'flt', 'ehs', 'grc', 'lms']);
+const BIZ = new Set(['so', 'hd', 'sub', 'exp', 'qa', 'flt', 'ehs', 'grc', 'lms', 'crd']);
 
 /** pages that are not the generic list page */
 const SPECIAL: Record<string, Loader> = {
