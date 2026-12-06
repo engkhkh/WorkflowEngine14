@@ -362,6 +362,22 @@ export class BizPageComponent implements OnInit {
           f('description', { type: 'textarea' }), f('dueDate', { type: 'date', table: true }), owner(), { key: 'actionPlan', label: 'biz.f.actionPlan', calc: r => r.data['actionPlan'] ?? '' },
           { key: 'resolution', label: 'biz.f.resolution', calc: r => r.data['resolution'] ?? '' }, this.statusField(['Open', 'Remediating', 'Closed'], 'Open', true)],
       }];
+      // ---------------------------------------------------------------- treasury
+      case 'trs/facilities': return [{
+        kind: 'facility', canManage: can('trs.facilities.manage'), newLabel: 'biz.new.facility', emptyKey: 'common.noData', statuses: ['Active', 'Closed'], editable: r => r.status === 'Active',
+        actions: [this.act('draw', ['Active'], 'trs.facilities.manage', ['amount']), this.act('repay', ['Active'], 'trs.facilities.manage', ['amount']), this.act('close', ['Active'], 'trs.facilities.manage')],
+        fields: [code(), f('name', { required: true, table: true }), f('lender', { required: true, table: true }),
+          f('type', { type: 'select', required: true, table: true, def: 'Loan', options: this.opts(['Loan', 'Overdraft', 'Guarantee', 'LetterOfCredit']) }), f('limit', { type: 'money', required: true, table: true, def: 0 }),
+          { key: 'drawn', label: 'biz.f.drawn', table: true, calc: r => r.data['drawn'] ?? 0 }, f('rate', { type: 'number', table: true, def: 0 }),
+          f('startDate', { type: 'date', required: true, def: today() }), f('maturityDate', { type: 'date', required: true, table: true, def: today() }), this.statusField(['Active', 'Closed'], 'Active', true), notes()],
+      }];
+      case 'trs/forecast': return [{
+        kind: 'cashline', canManage: can('trs.forecast.manage'), newLabel: 'biz.new.cashline', emptyKey: 'common.noData', statuses: ['Planned', 'Realized', 'Cancelled'], editable: r => r.status === 'Planned',
+        actions: [this.act('realize', ['Planned'], 'trs.forecast.manage'), this.act('cancel', ['Planned'], 'trs.forecast.manage', ['note'], true, 'biz.m.reason')],
+        fields: [code(), f('title', { required: true, table: true }), f('date', { type: 'date', required: true, table: true, def: today() }),
+          f('direction', { type: 'select', required: true, table: true, def: 'Out', options: this.opts(['In', 'Out']) }), f('amount', { type: 'money', required: true, table: true, def: 0 }),
+          f('category', { table: true }), this.statusField(['Planned', 'Realized', 'Cancelled'], 'Planned', true), notes()],
+      }];
       // ---------------------------------------------------------------- contracts
       case 'ctr/contracts': return [{
         kind: 'contract', canManage: can('ctr.contracts.manage'), newLabel: 'biz.new.contract', emptyKey: 'common.noData', scopeBranch: true, statuses: ['Draft', 'InReview', 'Active', 'Terminated'], editable: r => r.status === 'Draft',

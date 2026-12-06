@@ -31,7 +31,7 @@ public class BizActDto
 /// </summary>
 public partial class ModulesController
 {
-    private static bool IsBiz(string module) => module is "so" or "hd" or "sub" or "exp" or "qa" or "flt" or "ehs" or "grc" or "lms" or "crd" or "ctr";
+    private static bool IsBiz(string module) => module is "so" or "hd" or "sub" or "exp" or "qa" or "flt" or "ehs" or "grc" or "lms" or "crd" or "ctr" or "trs";
 
     private sealed record BK(string View, string Manage, string Prefix, string Default, string[] Statuses, string[]? Req = null, string[]? NonNeg = null,
         bool Act = false, bool Sys = false, string[]? Final = null, string[]? EditIn = null, string[]? Keep = null);
@@ -93,6 +93,11 @@ public partial class ModulesController
             Act: true, Final: new[] { "Done", "Cancelled" }, EditIn: new[] { "Planned" }, Keep: new[] { "completedAt", "cancelReason" }),
         [("lms", "enrollment")] = new("lms.view", "lms.enroll", "ENR", "Enrolled", new[] { "Enrolled", "Completed", "Failed", "Cancelled" }, new[] { "session", "employee" }, null,
             Act: true, Final: new[] { "Completed", "Failed", "Cancelled" }, EditIn: new[] { "Enrolled" }, Keep: new[] { "course", "completedAt", "completedBy", "score", "expiresAt", "cancelReason" }),
+        // ---- treasury
+        [("trs", "facility")] = new("trs.view", "trs.facilities.manage", "FAC", "Active", new[] { "Active", "Closed" }, new[] { "name", "lender", "type", "limit", "startDate", "maturityDate" }, new[] { "limit", "rate" },
+            Act: true, Final: new[] { "Closed" }, EditIn: new[] { "Active" }, Keep: new[] { "drawn", "lastDrawAt", "lastRepayAt", "closedAt", "closedBy" }),
+        [("trs", "cashline")] = new("trs.view", "trs.forecast.manage", "CF", "Planned", new[] { "Planned", "Realized", "Cancelled" }, new[] { "title", "date", "direction", "amount" }, new[] { "amount" },
+            Act: true, Final: new[] { "Realized", "Cancelled" }, EditIn: new[] { "Planned" }, Keep: new[] { "realizedAt", "realizedBy", "cancelReason" }),
         // ---- contracts
         [("ctr", "contract")] = new("ctr.view", "ctr.contracts.manage", "CT", "Draft", new[] { "Draft", "InReview", "Active", "Terminated" }, new[] { "title", "party", "startDate", "endDate" }, new[] { "value", "noticeDays", "termMonths" },
             Act: true, Final: new[] { "Terminated" }, EditIn: new[] { "Draft" }, Keep: new[] { "submittedBy", "submittedAt", "approvedBy", "approvedAt", "renewals", "renewedAt", "renewedBy", "rejectReason", "terminatedReason", "terminatedAt", "terminatedBy" }),
@@ -266,6 +271,8 @@ public partial class ModulesController
                 return await ValidateCred(tenantId, kind, r, d);
             case ("ctr", _):
                 return await ValidateCtr(tenantId, kind, r, d);
+            case ("trs", _):
+                return await ValidateTrs(kind, d);
             case ("flt", "vehicle"):
                 {
                     var plate = FinJson.S(d, "plate").Trim();
@@ -591,6 +598,13 @@ public partial class ModulesController
                         var v = await BizByCode(tenantId, "flt", "vehicle", FinJson.S(d, "vehicle"), true);
                         if (v != null && v.Status == "InService" && rec.Status == "InProgress") { v.Status = "Active"; v.UpdatedAt = now; }
                         rec.Status = "Cancelled"; rec.Data = FinJson.WithValues(rec.Data, new() { ["resolution"] = note });
+                        break;
+                    }
+                case ("trs", _, _):
+                    {
+                        var err = ActTrs(kind, op, rec, d, b, note, now);
+                        if (err == "404") return NotFound();
+                        if (err != null) return Bad(err);
                         break;
                     }
                 case ("ctr", _, _):

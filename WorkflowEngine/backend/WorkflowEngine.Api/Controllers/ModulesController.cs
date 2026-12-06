@@ -60,7 +60,7 @@ public partial class ModulesController : ControllerBase
     private static string J(Dictionary<string, object?> d) => JsonSerializer.Serialize(d);
     private BadRequestObjectResult Bad(string m) => BadRequest(new { message = m });
 
-    private static readonly string[] Modules = { "mfg", "prj", "crm", "proc", "scm", "wh", "ast", "pay", "epm", "bpm", "int", "bi", "arc", "re", "gov", "so", "hd", "sub", "exp", "qa", "flt", "ehs", "grc", "lms", "crd", "ctr" };
+    private static readonly string[] Modules = { "mfg", "prj", "crm", "proc", "scm", "wh", "ast", "pay", "epm", "bpm", "int", "bi", "arc", "re", "gov", "so", "hd", "sub", "exp", "qa", "flt", "ehs", "grc", "lms", "crd", "ctr", "trs" };
 
     /// <summary>(view privilege, manage privilege) for a record kind, or null when the kind does not exist in that module.</summary>
     private static (string view, string manage)? KindPerms(string module, string kind) => (module, kind) switch

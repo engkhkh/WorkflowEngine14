@@ -1706,6 +1706,108 @@
       ]
     },
     {
+      "id": "trs",
+      "en": "Treasury",
+      "ar": "الخزينة",
+      "kinds": [
+        {
+          "kind": "facility",
+          "en": "Bank facilities",
+          "ar": "التسهيلات البنكية",
+          "view": "trs.view",
+          "manage": "trs.facilities.manage",
+          "readOnly": false,
+          "template": {
+            "name": "",
+            "lender": "",
+            "type": "Loan",
+            "limit": 0,
+            "rate": 0,
+            "startDate": "",
+            "maturityDate": "",
+            "notes": ""
+          },
+          "actions": [
+            {
+              "op": "draw",
+              "en": "Draw down",
+              "ar": "سحب",
+              "when": [
+                "Active"
+              ],
+              "priv": "trs.facilities.manage",
+              "ask": [
+                "amount"
+              ]
+            },
+            {
+              "op": "repay",
+              "en": "Repay",
+              "ar": "سداد",
+              "when": [
+                "Active"
+              ],
+              "priv": "trs.facilities.manage",
+              "ask": [
+                "amount"
+              ]
+            },
+            {
+              "op": "close",
+              "en": "Close",
+              "ar": "إغلاق",
+              "when": [
+                "Active"
+              ],
+              "priv": "trs.facilities.manage"
+            }
+          ]
+        },
+        {
+          "kind": "cashline",
+          "en": "Forecast lines",
+          "ar": "بنود التوقع",
+          "view": "trs.view",
+          "manage": "trs.forecast.manage",
+          "readOnly": false,
+          "template": {
+            "title": "",
+            "date": "",
+            "direction": "Out",
+            "amount": 0,
+            "category": "",
+            "notes": ""
+          },
+          "actions": [
+            {
+              "op": "realize",
+              "en": "Mark realised",
+              "ar": "تحقق",
+              "when": [
+                "Planned"
+              ],
+              "priv": "trs.forecast.manage"
+            },
+            {
+              "op": "cancel",
+              "en": "Cancel",
+              "ar": "إلغاء",
+              "when": [
+                "Planned"
+              ],
+              "priv": "trs.forecast.manage",
+              "ask": [
+                "note"
+              ],
+              "danger": true,
+              "noteEn": "Reason",
+              "noteAr": "السبب"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "prj",
       "en": "Projects",
       "ar": "المشاريع",
