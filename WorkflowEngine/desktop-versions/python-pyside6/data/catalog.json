@@ -1520,7 +1520,8 @@
           "readOnly": false,
           "template": {
             "payDate": "",
-            "notes": ""
+            "notes": "",
+            "markPaid": true
           },
           "actions": [
             {

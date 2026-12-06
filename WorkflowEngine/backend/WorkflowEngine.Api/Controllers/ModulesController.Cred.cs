@@ -12,7 +12,7 @@ namespace WorkflowEngine.Api.Controllers;
 ///   dunrun  : a dunning run (Draft -> Done) turns overdue customer invoices into notices of level 1 (1-30 days), 2 (31-60) or 3 (over 60), once per invoice and level; level 3 can block the customer
 ///   notice  : one dunning letter (Open -> Sent / Cancelled), created by a run
 ///   payrun  : a supplier payment run (Draft -> Proposed -> Approved -> Released / Cancelled): proposes the approved supplier invoices that fall due, a second person approves,
-///             releasing stamps each invoice with the run so it can't be paid twice (the payment itself is still recorded in Payables)
+///             releasing stamps each invoice with the run so it can't be paid twice, and (option markPaid) sets them to Paid, which needs finance.ap.approve and a releaser who didn't approve the invoice
 /// </summary>
 public partial class ModulesController
 {
@@ -198,8 +198,20 @@ public partial class ModulesController
                         var x = invs.FirstOrDefault(i => i.Code == c);
                         if (x == null || x.Status != "Approved" || CredOpen(FinJson.Obj(x.Data)) <= 0) return $"Invoice {c} is no longer approved and unpaid - propose the run again.";
                     }
-                    foreach (var x in invs) { x.Data = FinJson.WithValues(x.Data, new() { ["paymentRun"] = rec.Code, ["paymentRunAt"] = now }); x.UpdatedAt = now; }
-                    rec.Status = "Released"; rec.Data = FinJson.WithValues(rec.Data, new() { ["releasedAt"] = now, ["releasedBy"] = Username });
+                    var markPaid = FinJson.B(d, "markPaid");
+                    if (markPaid)
+                    {
+                        if (!await Has("finance.ap.approve")) return "Marking invoices as paid needs the finance.ap.approve privilege.";
+                        var own = invs.FirstOrDefault(i => string.Equals(i.ApprovedBy, Username, StringComparison.OrdinalIgnoreCase));
+                        if (own != null) return $"Segregation of duties: you approved invoice {own.Code}, so you can't also release its payment.";
+                    }
+                    foreach (var x in invs)
+                    {
+                        var vals = new Dictionary<string, object?> { ["paymentRun"] = rec.Code, ["paymentRunAt"] = now };
+                        if (markPaid) { x.Status = "Paid"; vals["paidAt"] = now; vals["paidBy"] = Username; }
+                        x.Data = FinJson.WithValues(x.Data, vals); x.UpdatedAt = now;
+                    }
+                    rec.Status = "Released"; rec.Data = FinJson.WithValues(rec.Data, new() { ["releasedAt"] = now, ["releasedBy"] = Username, ["paidInvoices"] = markPaid });
                     return null;
                 }
             case ("payrun", "cancel"):

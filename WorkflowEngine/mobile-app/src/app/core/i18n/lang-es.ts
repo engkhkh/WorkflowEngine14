@@ -3573,4 +3573,5 @@ export const ES: Record<string, string> = {
   "erp.st.Blocked": "Bloqueado",
   "erp.st.Proposed": "Propuesto",
   "erp.st.Released": "Liberado",
+  "biz.f.markPaid": "Marcar facturas como pagadas al liberar",
 };

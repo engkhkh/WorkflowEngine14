@@ -3787,4 +3787,5 @@ export const DE: Record<string, string> = {
   "erp.st.Blocked": "Gesperrt",
   "erp.st.Proposed": "Vorgeschlagen",
   "erp.st.Released": "Freigegeben",
+  "biz.f.markPaid": "Rechnungen bei Freigabe als bezahlt markieren",
 };

@@ -1242,7 +1242,8 @@
   "biz.new.payrun": "New payment run",
   "erp.st.Blocked": "Blocked",
   "erp.st.Proposed": "Proposed",
-  "erp.st.Released": "Released"
+  "erp.st.Released": "Released",
+  "biz.f.markPaid": "Mark invoices as paid on release"
  },
  "ar": {
   "app.name": "نظام سير العمل",
@@ -2487,7 +2488,8 @@
   "biz.new.payrun": "دفعة موردين جديدة",
   "erp.st.Blocked": "محظور",
   "erp.st.Proposed": "مقترح",
-  "erp.st.Released": "مُصدر"
+  "erp.st.Released": "مُصدر",
+  "biz.f.markPaid": "وسم الفواتير كمدفوعة عند الإصدار"
  },
  "fr": {
   "app.name": "Workflow ERP",
@@ -3732,7 +3734,8 @@
   "biz.new.payrun": "Nouveau lot de paiement",
   "erp.st.Blocked": "Bloqué",
   "erp.st.Proposed": "Proposé",
-  "erp.st.Released": "Libéré"
+  "erp.st.Released": "Libéré",
+  "biz.f.markPaid": "Marquer les factures payées à la libération"
  },
  "es": {
   "app.name": "Workflow ERP",
@@ -4977,7 +4980,8 @@
   "biz.new.payrun": "Nuevo lote de pago",
   "erp.st.Blocked": "Bloqueado",
   "erp.st.Proposed": "Propuesto",
-  "erp.st.Released": "Liberado"
+  "erp.st.Released": "Liberado",
+  "biz.f.markPaid": "Marcar facturas como pagadas al liberar"
  },
  "ur": {
   "app.name": "Workflow ERP",
@@ -6222,7 +6226,8 @@
   "biz.new.payrun": "نیا ادائیگی رن",
   "erp.st.Blocked": "بلاک",
   "erp.st.Proposed": "تجویز شدہ",
-  "erp.st.Released": "جاری شدہ"
+  "erp.st.Released": "جاری شدہ",
+  "biz.f.markPaid": "اجراء پر انوائسز کو ادا شدہ نشان زد کریں"
  },
  "de": {
   "app.name": "Workflow ERP",
@@ -7467,7 +7472,8 @@
   "biz.new.payrun": "Neuer Zahllauf",
   "erp.st.Blocked": "Gesperrt",
   "erp.st.Proposed": "Vorgeschlagen",
-  "erp.st.Released": "Freigegeben"
+  "erp.st.Released": "Freigegeben",
+  "biz.f.markPaid": "Rechnungen bei Freigabe als bezahlt markieren"
  },
  "it": {
   "app.name": "Workflow ERP",
@@ -8712,6 +8718,7 @@
   "biz.new.payrun": "Nuova distinta di pagamento",
   "erp.st.Blocked": "Bloccato",
   "erp.st.Proposed": "Proposto",
-  "erp.st.Released": "Rilasciato"
+  "erp.st.Released": "Rilasciato",
+  "biz.f.markPaid": "Segna le fatture come pagate al rilascio"
  }
 }

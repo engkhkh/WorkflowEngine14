@@ -3787,4 +3787,5 @@ export const UR: Record<string, string> = {
   "erp.st.Blocked": "بلاک",
   "erp.st.Proposed": "تجویز شدہ",
   "erp.st.Released": "جاری شدہ",
+  "biz.f.markPaid": "اجراء پر انوائسز کو ادا شدہ نشان زد کریں",
 };

@@ -3852,4 +3852,5 @@ export const DICTIONARY: Record<string, { en: string; ar: string }> = {
   "erp.st.Blocked": { en: "Blocked", ar: "محظور" },
   "erp.st.Proposed": { en: "Proposed", ar: "مقترح" },
   "erp.st.Released": { en: "Released", ar: "مُصدر" },
+  "biz.f.markPaid": { en: "Mark invoices as paid on release", ar: "وسم الفواتير كمدفوعة عند الإصدار" },
 };

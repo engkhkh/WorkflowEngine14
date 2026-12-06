@@ -388,7 +388,7 @@ export class BizPageComponent implements OnInit {
         kind: 'payrun', canManage: can('crd.payruns.manage'), newLabel: 'biz.new.payrun', emptyKey: 'common.noData', statuses: ['Draft', 'Proposed', 'Approved', 'Released', 'Cancelled'], editable: r => r.status === 'Draft' || r.status === 'Proposed',
         actions: [this.act('propose', ['Draft', 'Proposed'], 'crd.payruns.manage'), this.act('approve', ['Proposed'], 'crd.payruns.approve', [], false, 'biz.m.note', r => r.createdBy !== this.me() && r.data['proposedBy'] !== this.me()),
           this.act('release', ['Approved'], 'crd.payruns.manage'), this.act('cancel', ['Draft', 'Proposed', 'Approved'], 'crd.payruns.manage', ['note'], true, 'biz.m.reason')],
-        fields: [code(), f('payDate', { type: 'date', required: true, table: true, def: today() }), { key: 'count', label: 'biz.f.invoicesCount', table: true, calc: r => r.data['count'] ?? '' },
+        fields: [code(), f('payDate', { type: 'date', required: true, table: true, def: today() }), f('markPaid', { type: 'bool', table: true, def: true }), { key: 'count', label: 'biz.f.invoicesCount', table: true, calc: r => r.data['count'] ?? '' },
           { key: 'total', label: 'biz.f.total', table: true, calc: r => r.data['total'] ?? '' }, { key: 'items', label: 'biz.f.invoices', calc: r => ((r.data['items'] as any[]) ?? []).map(i => i.invoice).join(', ') },
           { key: 'approvedBy', label: 'biz.f.approvedBy', table: true, calc: r => this.userName(r.data['approvedBy']) }, this.statusField(['Draft', 'Proposed', 'Approved', 'Released', 'Cancelled'], 'Draft', true), notes()],
       }];
