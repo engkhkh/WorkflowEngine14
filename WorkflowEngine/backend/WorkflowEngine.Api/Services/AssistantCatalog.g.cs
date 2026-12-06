@@ -91,6 +91,8 @@ public static class AssistantCatalog
         new("grc", "risk", "grc.view", "Risk register", "سجل المخاطر", "risk", "Risk & compliance", "المخاطر والامتثال"),
         new("grc", "control", "grc.view", "Controls", "الضوابط", "control", "Risk & compliance", "المخاطر والامتثال"),
         new("grc", "finding", "grc.view", "Audit findings", "ملاحظات التدقيق", "finding", "Risk & compliance", "المخاطر والامتثال"),
+        new("ctr", "contract", "ctr.view", "Contracts", "العقود", "contract", "Contracts", "العقود"),
+        new("ctr", "obligation", "ctr.view", "Contract obligations", "التزامات العقود", "obligation", "Contracts", "العقود"),
         new("crd", "limit", "crd.view", "Credit limits", "حدود الائتمان", "limit", "Credit & collections", "الائتمان والتحصيل"),
         new("crd", "notice", "crd.view", "Dunning notices", "إشعارات المطالبة", "notice", "Credit & collections", "الائتمان والتحصيل"),
         new("crd", "payrun", "crd.view", "Payment runs", "دفعات الموردين", "payrun", "Credit & collections", "الائتمان والتحصيل"),

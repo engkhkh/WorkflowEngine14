@@ -31,7 +31,7 @@ public class BizActDto
 /// </summary>
 public partial class ModulesController
 {
-    private static bool IsBiz(string module) => module is "so" or "hd" or "sub" or "exp" or "qa" or "flt" or "ehs" or "grc" or "lms" or "crd";
+    private static bool IsBiz(string module) => module is "so" or "hd" or "sub" or "exp" or "qa" or "flt" or "ehs" or "grc" or "lms" or "crd" or "ctr";
 
     private sealed record BK(string View, string Manage, string Prefix, string Default, string[] Statuses, string[]? Req = null, string[]? NonNeg = null,
         bool Act = false, bool Sys = false, string[]? Final = null, string[]? EditIn = null, string[]? Keep = null);
@@ -93,6 +93,11 @@ public partial class ModulesController
             Act: true, Final: new[] { "Done", "Cancelled" }, EditIn: new[] { "Planned" }, Keep: new[] { "completedAt", "cancelReason" }),
         [("lms", "enrollment")] = new("lms.view", "lms.enroll", "ENR", "Enrolled", new[] { "Enrolled", "Completed", "Failed", "Cancelled" }, new[] { "session", "employee" }, null,
             Act: true, Final: new[] { "Completed", "Failed", "Cancelled" }, EditIn: new[] { "Enrolled" }, Keep: new[] { "course", "completedAt", "completedBy", "score", "expiresAt", "cancelReason" }),
+        // ---- contracts
+        [("ctr", "contract")] = new("ctr.view", "ctr.contracts.manage", "CT", "Draft", new[] { "Draft", "InReview", "Active", "Terminated" }, new[] { "title", "party", "startDate", "endDate" }, new[] { "value", "noticeDays", "termMonths" },
+            Act: true, Final: new[] { "Terminated" }, EditIn: new[] { "Draft" }, Keep: new[] { "submittedBy", "submittedAt", "approvedBy", "approvedAt", "renewals", "renewedAt", "renewedBy", "rejectReason", "terminatedReason", "terminatedAt", "terminatedBy" }),
+        [("ctr", "obligation")] = new("ctr.view", "ctr.obligations.manage", "OB", "Open", new[] { "Open", "Done", "Cancelled" }, new[] { "title", "contract", "dueDate" }, null,
+            Act: true, Final: new[] { "Done", "Cancelled" }, EditIn: new[] { "Open" }, Keep: new[] { "completedAt", "completedBy", "result", "cancelReason" }),
         // ---- credit & collections
         [("crd", "limit")] = new("crd.view", "crd.limits.manage", "CL", "Active", new[] { "Active", "Blocked" }, new[] { "customer", "creditLimit" }, new[] { "creditLimit" },
             Act: true, EditIn: new[] { "Active", "Blocked" }, Keep: new[] { "receivables", "overdue", "openOrders", "exposure", "available", "utilization", "refreshedAt", "blockedReason", "blockedBy", "blockedAt", "releasedBy", "releasedAt" }),
@@ -259,6 +264,8 @@ public partial class ModulesController
                 return await ValidateSap(tenantId, module, kind, r, d);
             case ("crd", _):
                 return await ValidateCred(tenantId, kind, r, d);
+            case ("ctr", _):
+                return await ValidateCtr(tenantId, kind, r, d);
             case ("flt", "vehicle"):
                 {
                     var plate = FinJson.S(d, "plate").Trim();
@@ -309,6 +316,8 @@ public partial class ModulesController
             ("grc", "risk", "accept") => "grc.risks.approve",
             ("grc", "finding", "close") => "grc.findings.approve",
             ("crd", "payrun", "approve") => "crd.payruns.approve",
+            ("ctr", "contract", "approve") => "ctr.contracts.approve",
+            ("ctr", "contract", "terminate") => "ctr.contracts.approve",
             _ => bk.Manage
         };
         if (!await Has(need)) return Forbid();
@@ -582,6 +591,13 @@ public partial class ModulesController
                         var v = await BizByCode(tenantId, "flt", "vehicle", FinJson.S(d, "vehicle"), true);
                         if (v != null && v.Status == "InService" && rec.Status == "InProgress") { v.Status = "Active"; v.UpdatedAt = now; }
                         rec.Status = "Cancelled"; rec.Data = FinJson.WithValues(rec.Data, new() { ["resolution"] = note });
+                        break;
+                    }
+                case ("ctr", _, _):
+                    {
+                        var err = await ActCtr(tenantId, kind, op, rec, d, note, now);
+                        if (err == "404") return NotFound();
+                        if (err != null) return Bad(err);
                         break;
                     }
                 case ("crd", _, _):

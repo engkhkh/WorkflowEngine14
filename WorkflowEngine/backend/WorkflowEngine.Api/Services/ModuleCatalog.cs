@@ -35,6 +35,7 @@ public static class ModuleCatalog
         new("grc",       "grc",     "grc",         "check-square"),
         new("lms",       "lms",     "learning",    "book"),
         new("crd",       "crd",     "credit",      "credit-card"),
+        new("ctr",       "ctr",     "contracts",   "file"),
         new("gov",       "gov",     "governance",  "shield"),
         new("pay",       "pay",     "payroll",     "wallet"),
         new("epm",       "epm",     "epm",         "bar-chart"),

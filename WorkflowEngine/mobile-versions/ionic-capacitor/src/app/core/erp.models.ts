@@ -2,7 +2,7 @@
  * Manufacturing, Projects and CRM data model (mirrors backend/.../Models/Modules.cs and Controllers/ModulesController.cs).
  * Every row is an ErpRec: Module / Kind / Code / Company / Branch / Status / Ref are columns, the rest is in `data`.
  */
-export type ErpModule = 'mfg' | 'prj' | 'crm' | 'proc' | 'scm' | 'wh' | 'ast' | 'pay' | 'epm' | 'bpm' | 'int' | 'bi' | 'arc' | 're' | 'gov' | 'so' | 'hd' | 'sub' | 'exp' | 'qa' | 'flt' | 'ehs' | 'grc' | 'lms' | 'crd';
+export type ErpModule = 'mfg' | 'prj' | 'crm' | 'proc' | 'scm' | 'wh' | 'ast' | 'pay' | 'epm' | 'bpm' | 'int' | 'bi' | 'arc' | 're' | 'gov' | 'so' | 'hd' | 'sub' | 'exp' | 'qa' | 'flt' | 'ehs' | 'grc' | 'lms' | 'crd' | 'ctr';
 
 export type ErpKind =
   | 'bom' | 'workcenter' | 'machine' | 'workorder' | 'inspection' | 'maintenance' | 'plan'
@@ -13,7 +13,7 @@ export type ErpKind =
   | 'category' | 'incoming' | 'outgoing' | 'document' | 'appointment' | 'visitor' | 'todo'
   | 'property' | 'unit' | 'owner' | 'tenant' | 'lease' | 'installment' | 'sale' | 'request'
   | 'audit' | 'rule' | 'approval' | 'delegation' | 'customfield' | 'lot' | 'trackrule'
-  | 'incident' | 'risk' | 'permit' | 'control' | 'finding' | 'course' | 'session' | 'enrollment' | 'limit' | 'dunrun' | 'notice' | 'payrun'
+  | 'incident' | 'risk' | 'permit' | 'control' | 'finding' | 'course' | 'session' | 'enrollment' | 'limit' | 'dunrun' | 'notice' | 'payrun' | 'obligation'
   | 'pricelist' | 'order' | 'delivery' | 'sla' | 'ticket' | 'visit' | 'subscription' | 'invoice' | 'claim' | 'ncr' | 'vehicle' | 'driver' | 'fuel' | 'service'
   | 'setting';
 
@@ -190,6 +190,13 @@ export const ERP_MODULES: Record<ErpModule, ErpModuleDef> = {
       n('overview', 'bar-chart', ['crd.reports.view'], 'crd'), n('limits', 'shield', ['crd.view'], 'crd'), n('dunning', 'send', ['crd.view'], 'crd'), n('payruns', 'wallet', ['crd.view'], 'crd'),
     ],
     any: ['crd.view', 'crd.limits.manage', 'crd.dunning.manage', 'crd.payruns.manage', 'crd.payruns.approve', 'crd.reports.view'],
+  },
+  ctr: {
+    id: 'ctr', route: '/contracts', icon: 'file', color: '#475569', titleKey: 'module.ctr', subKey: 'ctr.sub',
+    nav: [
+      n('overview', 'bar-chart', ['ctr.reports.view'], 'ctr'), n('contracts', 'file', ['ctr.view'], 'ctr'), n('obligations', 'check-square', ['ctr.view'], 'ctr'),
+    ],
+    any: ['ctr.view', 'ctr.contracts.manage', 'ctr.contracts.approve', 'ctr.obligations.manage', 'ctr.reports.view'],
   },
   mfg: {
     id: 'mfg', route: '/mfg', icon: 'factory', color: '#f97316', titleKey: 'module.mfg', subKey: 'mfg.sub',

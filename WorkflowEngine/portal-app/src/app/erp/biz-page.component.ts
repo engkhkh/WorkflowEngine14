@@ -87,7 +87,7 @@ export class BizPageComponent implements OnInit {
     this.erp.users().subscribe(u => this.users.set(u));
     this.erp.lookup(this.module, 'customers', co).subscribe({ next: l => this.lk.update(x => ({ ...x, customers: l })), error: () => undefined });
     if (this.module === 'so' || this.module === 'qa') this.erp.loadItems(this.module, co).subscribe();
-    const refs: Partial<Record<ErpModule, ErpKind[]>> = { so: ['pricelist'], hd: ['contract', 'ticket'], sub: ['plan'], exp: ['category'], qa: ['plan'], flt: ['vehicle', 'driver'], lms: ['course', 'session'], grc: ['control'], crd: ['limit'] };
+    const refs: Partial<Record<ErpModule, ErpKind[]>> = { so: ['pricelist'], hd: ['contract', 'ticket'], sub: ['plan'], exp: ['category'], qa: ['plan'], flt: ['vehicle', 'driver'], lms: ['course', 'session'], grc: ['control'], crd: ['limit'], ctr: ['contract'] };
     for (const k of refs[this.module] ?? []) this.erp.refresh(this.module, k, co).subscribe();
     this.sections = this.build(`${this.module}/${this.page}`);
   }
@@ -361,6 +361,25 @@ export class BizPageComponent implements OnInit {
         fields: [code(), f('title', { required: true, table: true }), f('source', { table: true }), f('severity', { type: 'select', table: true, def: 'Medium', options: this.opts(['Low', 'Medium', 'High', 'Critical']) }),
           f('description', { type: 'textarea' }), f('dueDate', { type: 'date', table: true }), owner(), { key: 'actionPlan', label: 'biz.f.actionPlan', calc: r => r.data['actionPlan'] ?? '' },
           { key: 'resolution', label: 'biz.f.resolution', calc: r => r.data['resolution'] ?? '' }, this.statusField(['Open', 'Remediating', 'Closed'], 'Open', true)],
+      }];
+      // ---------------------------------------------------------------- contracts
+      case 'ctr/contracts': return [{
+        kind: 'contract', canManage: can('ctr.contracts.manage'), newLabel: 'biz.new.contract', emptyKey: 'common.noData', scopeBranch: true, statuses: ['Draft', 'InReview', 'Active', 'Terminated'], editable: r => r.status === 'Draft',
+        actions: [this.act('submit', ['Draft'], 'ctr.contracts.manage'), this.act('approve', ['InReview'], 'ctr.contracts.approve', [], false, 'biz.m.note', r => r.createdBy !== this.me() && r.data['submittedBy'] !== this.me()),
+          this.act('reject', ['InReview'], 'ctr.contracts.approve', ['note'], true, 'biz.m.reason'), this.act('renew', ['Active'], 'ctr.contracts.manage'),
+          this.act('terminate', ['Active'], 'ctr.contracts.approve', ['note'], true, 'biz.m.reason')],
+        fields: [code(), f('title', { required: true, table: true }), f('type', { type: 'select', table: true, def: 'Service', options: this.opts(['Customer', 'Supplier', 'Service', 'Lease', 'Employment', 'NDA', 'Other']) }),
+          f('party', { required: true, table: true }), f('value', { type: 'money', table: true, def: 0 }), f('startDate', { type: 'date', required: true, table: true, def: today() }), f('endDate', { type: 'date', required: true, table: true, def: today() }),
+          f('autoRenew', { type: 'bool' }), f('termMonths', { type: 'number', def: 12 }), f('noticeDays', { type: 'number', def: 30 }), { key: 'owner', label: 'biz.f.owner', type: 'select', options: this.userOpts },
+          f('description', { type: 'textarea' }), { key: 'renewals', label: 'biz.f.renewals', calc: r => r.data['renewals'] ?? 0 }, { key: 'rejectReason', label: 'biz.f.rejectReason', calc: r => r.data['rejectReason'] ?? '' },
+          this.statusField(['Draft', 'InReview', 'Active', 'Terminated'], 'Draft', true)],
+      }];
+      case 'ctr/obligations': return [{
+        kind: 'obligation', canManage: can('ctr.obligations.manage'), newLabel: 'biz.new.obligation', emptyKey: 'common.noData', scopeBranch: true, statuses: ['Open', 'Done', 'Cancelled'], editable: r => r.status === 'Open',
+        actions: [this.act('complete', ['Open'], 'ctr.obligations.manage', ['note'], false, 'biz.f.result'), this.act('cancel', ['Open'], 'ctr.obligations.manage', ['note'], true, 'biz.m.reason')],
+        fields: [code(), f('title', { required: true, table: true }), f('contract', { type: 'select', required: true, table: true, options: this.refOpts('contract', 'title') }),
+          f('type', { type: 'select', table: true, def: 'Deliverable', options: this.opts(['Deliverable', 'Payment', 'Renewal', 'Report', 'Other']) }), f('dueDate', { type: 'date', required: true, table: true, def: today() }),
+          { key: 'owner', label: 'biz.f.owner', type: 'select', table: true, options: this.userOpts }, { key: 'result', label: 'biz.f.result', calc: r => r.data['result'] ?? '' }, this.statusField(['Open', 'Done', 'Cancelled'], 'Open', true), notes()],
       }];
       // ---------------------------------------------------------------- credit & collections
       case 'crd/limits': return [{

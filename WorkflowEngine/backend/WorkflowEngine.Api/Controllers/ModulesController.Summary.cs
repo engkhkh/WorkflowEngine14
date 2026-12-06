@@ -140,6 +140,7 @@ public partial class ModulesController
             case "so": case "hd": case "sub": case "exp": case "qa": case "flt": BizSummary(s, module, all, today); break;
             case "ehs": case "grc": case "lms": SapSummary(s, module, all, today); break;
             case "crd": CredSummary(s, all, today); break;
+            case "ctr": CtrSummary(s, all, today); break;
             default: return null;
         }
         return s;

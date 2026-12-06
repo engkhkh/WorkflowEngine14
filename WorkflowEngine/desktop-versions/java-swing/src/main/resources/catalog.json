@@ -1574,6 +1574,138 @@
       ]
     },
     {
+      "id": "ctr",
+      "en": "Contracts",
+      "ar": "العقود",
+      "kinds": [
+        {
+          "kind": "contract",
+          "en": "Contracts",
+          "ar": "العقود",
+          "view": "ctr.view",
+          "manage": "ctr.contracts.manage",
+          "readOnly": false,
+          "template": {
+            "title": "",
+            "type": "Service",
+            "party": "",
+            "value": 0,
+            "startDate": "",
+            "endDate": "",
+            "autoRenew": false,
+            "termMonths": 12,
+            "noticeDays": 30,
+            "description": ""
+          },
+          "actions": [
+            {
+              "op": "submit",
+              "en": "Submit for approval",
+              "ar": "إرسال للاعتماد",
+              "when": [
+                "Draft"
+              ],
+              "priv": "ctr.contracts.manage"
+            },
+            {
+              "op": "approve",
+              "en": "Approve",
+              "ar": "اعتماد",
+              "when": [
+                "InReview"
+              ],
+              "priv": "ctr.contracts.approve"
+            },
+            {
+              "op": "reject",
+              "en": "Send back",
+              "ar": "إرجاع",
+              "when": [
+                "InReview"
+              ],
+              "priv": "ctr.contracts.approve",
+              "ask": [
+                "note"
+              ],
+              "danger": true,
+              "noteEn": "Reason",
+              "noteAr": "السبب"
+            },
+            {
+              "op": "renew",
+              "en": "Renew",
+              "ar": "تجديد",
+              "when": [
+                "Active"
+              ],
+              "priv": "ctr.contracts.manage"
+            },
+            {
+              "op": "terminate",
+              "en": "Terminate",
+              "ar": "إنهاء",
+              "when": [
+                "Active"
+              ],
+              "priv": "ctr.contracts.approve",
+              "ask": [
+                "note"
+              ],
+              "danger": true,
+              "noteEn": "Reason",
+              "noteAr": "السبب"
+            }
+          ]
+        },
+        {
+          "kind": "obligation",
+          "en": "Obligations",
+          "ar": "الالتزامات",
+          "view": "ctr.view",
+          "manage": "ctr.obligations.manage",
+          "readOnly": false,
+          "template": {
+            "title": "",
+            "contract": "",
+            "type": "Deliverable",
+            "dueDate": "",
+            "notes": ""
+          },
+          "actions": [
+            {
+              "op": "complete",
+              "en": "Complete",
+              "ar": "إكمال",
+              "when": [
+                "Open"
+              ],
+              "priv": "ctr.obligations.manage",
+              "ask": [
+                "note"
+              ],
+              "noteEn": "Result",
+              "noteAr": "النتيجة"
+            },
+            {
+              "op": "cancel",
+              "en": "Cancel",
+              "ar": "إلغاء",
+              "when": [
+                "Open"
+              ],
+              "priv": "ctr.obligations.manage",
+              "ask": [
+                "note"
+              ],
+              "danger": true,
+              "noteEn": "Reason",
+              "noteAr": "السبب"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "prj",
       "en": "Projects",
       "ar": "المشاريع",
