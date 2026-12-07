@@ -105,5 +105,17 @@ public sealed class Api
     /// <summary>The shared ERP assistant (POST api/assistant/chat): answers from the live data this user may see.</summary>
     public async Task<ChatReply> Chat(string message, string lang, List<ChatTurn> history)
         => (await Call(HttpMethod.Post, "/assistant/chat", new { message, lang, history }))?.Deserialize<ChatReply>(Json) ?? new ChatReply();
+    // ---- calendar & meetings (api/calendar) and custom modules (api/custom): same endpoints and privileges as the portal
+    private async Task<List<JsonObject>> Objs(string path) => ((await Call(HttpMethod.Get, path)) as JsonArray)?.Select(x => x!.AsObject()).ToList() ?? new();
+    public Task<List<JsonObject>> CalEvents(DateTime from, DateTime to) => Objs($"/calendar/events?from={Uri.EscapeDataString(from.ToUniversalTime().ToString("o"))}&to={Uri.EscapeDataString(to.ToUniversalTime().ToString("o"))}");
+    public Task<List<JsonObject>> CalTodos() => Objs("/calendar/todos");
+    public Task CalCreate(JsonObject body) => Call(HttpMethod.Post, "/calendar/events", body);
+    public Task CalToggle(string id) => Call(HttpMethod.Post, $"/calendar/events/{id}/done", new { });
+    public Task CalRemove(string id) => Call(HttpMethod.Delete, $"/calendar/events/{id}");
+    public Task<List<JsonObject>> CusModules() => Objs("/custom/modules");
+    public Task<List<JsonObject>> CusRecords(string key) => Objs($"/custom/records/{key}?q=");
+    public Task CusAdd(string key, JsonObject data) => Call(HttpMethod.Post, $"/custom/records/{key}", new JsonObject { ["data"] = data });
+    public Task CusSave(string key, string id, JsonObject data) => Call(HttpMethod.Put, $"/custom/records/{key}/{id}", new JsonObject { ["data"] = data });
+    public Task CusRemove(string key, string id) => Call(HttpMethod.Delete, $"/custom/records/{key}/{id}");
     public Task ApprovalAct(string id, string op, string note) => Call(HttpMethod.Post, $"/erp/gov/approvals/{id}/{op}", new { note });
 }

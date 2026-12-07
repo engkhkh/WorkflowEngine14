@@ -89,3 +89,20 @@ export interface ChatReply { reply: string; actions: ChatAction[]; suggestions: 
 /** The shared ERP assistant (POST api/assistant/chat): answers from the live data this user may see. */
 export const chat = (message: string, lang: string, history: { from: string; text: string }[]) =>
   call<ChatReply>('POST', '/assistant/chat', { message, lang, history });
+
+// ---- calendar & meetings (api/calendar) and custom modules (api/custom): same endpoints and privileges as the portal
+export interface CalItem { id: string; kind: 'event' | 'meeting' | 'todo'; title: string; start: string | null; end: string | null; status?: string | null; data: { notes?: string; location?: string; allDay?: boolean } }
+export const calEvents = (from: Date, to: Date) => call<CalItem[]>('GET', `/calendar/events?from=${encodeURIComponent(from.toISOString())}&to=${encodeURIComponent(to.toISOString())}`);
+export const calTodos = () => call<CalItem[]>('GET', '/calendar/todos');
+export const calCreate = (i: { kind: 'event' | 'todo'; title: string; start?: string | null; end?: string | null; notes?: string; location?: string }) => call<any>('POST', '/calendar/events', i);
+export const calToggle = (id: string) => call<CalItem>('POST', `/calendar/events/${id}/done`, {});
+export const calRemove = (id: string) => call<void>('DELETE', `/calendar/events/${id}`);
+
+export interface CusField { key: string; label: string; labelAr?: string | null; type: 'text' | 'textarea' | 'number' | 'date' | 'select' | 'checkbox' | 'email' | 'phone'; required?: boolean; options?: string[] }
+export interface CusModule { key: string; def: { title: string; titleAr?: string | null; icon: string; color: string; fields: CusField[] } }
+export interface CusRecord { id: string; code: string; status?: string; data: Record<string, any> }
+export const cusModules = () => call<CusModule[]>('GET', '/custom/modules');
+export const cusRecords = (key: string) => call<CusRecord[]>('GET', `/custom/records/${key}?q=`);
+export const cusAdd = (key: string, data: Record<string, any>) => call<CusRecord>('POST', `/custom/records/${key}`, { data });
+export const cusSave = (key: string, id: string, data: Record<string, any>) => call<CusRecord>('PUT', `/custom/records/${key}/${id}`, { data });
+export const cusRemove = (key: string, id: string) => call<void>('DELETE', `/custom/records/${key}/${id}`);

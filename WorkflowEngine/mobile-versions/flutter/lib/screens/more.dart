@@ -3,6 +3,8 @@ import 'package:provider/provider.dart';
 import '../api.dart';
 import '../app_state.dart';
 import '../ui.dart';
+import 'calendar.dart';
+import 'custom.dart';
 
 class MoreScreen extends StatelessWidget {
   const MoreScreen({super.key});
@@ -17,6 +19,12 @@ class MoreScreen extends StatelessWidget {
         trailing: Text('${s?.username ?? ''} · ${s?.role ?? ''}', style: const TextStyle(color: kDim)),
       )),
       if ((s?.tenantName ?? '').isNotEmpty) Card(child: ListTile(title: Text(st.t('more.workspace')), trailing: Text(s!.tenantName!))),
+      if (Api.I.can('cal.view'))
+        Card(child: ListTile(title: Text(st.t('more.calendar')), trailing: const Icon(Icons.chevron_right),
+            onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const CalendarScreen())))),
+      if (Api.I.can('cus.view'))
+        Card(child: ListTile(title: Text(st.t('more.custom')), trailing: const Icon(Icons.chevron_right),
+            onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const CustomModulesScreen())))),
       Card(child: Padding(padding: const EdgeInsets.all(12), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(st.t('more.language'), style: const TextStyle(color: kDim)),
         const SizedBox(height: 8),

@@ -2,10 +2,10 @@ import React from 'react';
 import { Text, View } from 'react-native';
 import { useApp } from '../ctx';
 import { LANGS } from '../i18n';
-import { getSession } from '../api';
+import { can, getSession } from '../api';
 import { Btn, Card, Screen, colors } from '../ui';
 
-export default function More() {
+export default function More({ navigation }: any) {
   const { t, session, lang, setLang, signOut } = useApp();
   return (
     <Screen>
@@ -15,6 +15,13 @@ export default function More() {
         <Text style={{ color: colors.dim }}>{session?.username} · {session?.role}</Text>
         {session?.tenantName ? <Text style={{ color: colors.dim }}>{t('more.workspace')}: {session.tenantName}</Text> : null}
       </Card>
+      {can('cal.view') || can('cus.view') ? (
+        <Card>
+          <Text style={{ color: colors.dim, marginBottom: 6 }}>{t('more.apps')}</Text>
+          {can('cal.view') ? <Btn title={t('more.calendar')} kind="ghost" onPress={() => navigation.navigate('Calendar')} /> : null}
+          {can('cus.view') ? <Btn title={t('more.custom')} kind="ghost" onPress={() => navigation.navigate('CustomModules')} /> : null}
+        </Card>
+      ) : null}
       <Card>
         <Text style={{ color: colors.dim, marginBottom: 6 }}>{t('more.language')}</Text>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>

@@ -13,10 +13,13 @@ import Approvals from './src/screens/Approvals';
 import Documents from './src/screens/Documents';
 import More from './src/screens/More';
 import Chat from './src/screens/Chat';
+import Calendar, { CalendarForm } from './src/screens/Calendar';
+import { CustomForm, CustomList, CustomModules } from './src/screens/Custom';
 import { ErpForm, ErpKinds, ErpList, ErpModules } from './src/screens/Erp';
 
 const Tab = createBottomTabNavigator();
 const ErpStack = createNativeStackNavigator();
+const RootStack = createNativeStackNavigator();
 
 function ErpNav() {
   const { t } = useApp();
@@ -47,7 +50,20 @@ function Tabs() {
 function Root() {
   const { ready, session } = useApp();
   if (!ready) return <View style={{ flex: 1, justifyContent: 'center' }}><ActivityIndicator color={colors.primary} /></View>;
-  return <NavigationContainer>{session ? <Tabs /> : <Login />}</NavigationContainer>;
+  return (
+    <NavigationContainer>
+      {session ? (
+        <RootStack.Navigator>
+          <RootStack.Screen name="Tabs" component={Tabs} options={{ headerShown: false }} />
+          <RootStack.Screen name="Calendar" component={Calendar} />
+          <RootStack.Screen name="CalendarForm" component={CalendarForm} />
+          <RootStack.Screen name="CustomModules" component={CustomModules} />
+          <RootStack.Screen name="CustomList" component={CustomList} />
+          <RootStack.Screen name="CustomForm" component={CustomForm} />
+        </RootStack.Navigator>
+      ) : <Login />}
+    </NavigationContainer>
+  );
 }
 
 export default function App() {

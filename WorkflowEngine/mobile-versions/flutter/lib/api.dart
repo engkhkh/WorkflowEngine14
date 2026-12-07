@@ -186,6 +186,18 @@ class Api {
   /// The shared ERP assistant (POST api/assistant/chat): answers from the live data this user may see.
   Future<ChatReply> chat(String message, String lang, List<Map<String, String>> history) async =>
       ChatReply.fromJson(Map<String, dynamic>.from(await _call('POST', '/assistant/chat', {'message': message, 'lang': lang, 'history': history}) as Map));
+  // ---- calendar & meetings (api/calendar) and custom modules (api/custom): same endpoints and privileges as the portal
+  Future<List<Map<String, dynamic>>> calEvents(DateTime from, DateTime to) async =>
+      _list(await _call('GET', '/calendar/events?from=${Uri.encodeComponent(from.toUtc().toIso8601String())}&to=${Uri.encodeComponent(to.toUtc().toIso8601String())}'));
+  Future<List<Map<String, dynamic>>> calTodos() async => _list(await _call('GET', '/calendar/todos'));
+  Future<void> calCreate(Map<String, dynamic> body) => _call('POST', '/calendar/events', body);
+  Future<void> calToggle(String id) => _call('POST', '/calendar/events/$id/done', {});
+  Future<void> calRemove(String id) => _call('DELETE', '/calendar/events/$id');
+  Future<List<Map<String, dynamic>>> cusModules() async => _list(await _call('GET', '/custom/modules'));
+  Future<List<Map<String, dynamic>>> cusRecords(String key) async => _list(await _call('GET', '/custom/records/$key?q='));
+  Future<void> cusAdd(String key, Map<String, dynamic> data) => _call('POST', '/custom/records/$key', {'data': data});
+  Future<void> cusSave(String key, String id, Map<String, dynamic> data) => _call('PUT', '/custom/records/$key/$id', {'data': data});
+  Future<void> cusRemove(String key, String id) => _call('DELETE', '/custom/records/$key/$id');
   Future<void> approvalAct(String id, String op, String note) => _call('POST', '/erp/gov/approvals/$id/$op', {'note': note});
 }
 
