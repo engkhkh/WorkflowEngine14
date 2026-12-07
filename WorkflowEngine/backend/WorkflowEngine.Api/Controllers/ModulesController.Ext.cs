@@ -186,7 +186,7 @@ public partial class ModulesController
                 return await ValidateRe(tenantId, kind, r, d);
             case ("gov", _):
                 return await ValidateGov(tenantId, kind, r, d, !await _db.ErpRecords.AnyAsync(x => x.Id == r.Id));
-            case ("so" or "hd" or "sub" or "exp" or "qa" or "flt" or "ehs" or "grc" or "lms" or "crd" or "ctr" or "trs", _):
+            case ("so" or "hd" or "sub" or "exp" or "qa" or "flt" or "ehs" or "grc" or "lms" or "crd" or "ctr" or "trs" or "esg", _):
                 return await ValidateBiz(tenantId, module, kind, r, d);
         }
         await Task.CompletedTask;

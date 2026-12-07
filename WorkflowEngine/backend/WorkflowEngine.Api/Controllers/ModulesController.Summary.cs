@@ -141,6 +141,7 @@ public partial class ModulesController
             case "ehs": case "grc": case "lms": SapSummary(s, module, all, today); break;
             case "crd": CredSummary(s, all, today); break;
             case "ctr": CtrSummary(s, all, today); break;
+            case "esg": EsgSummary(s, all, today); break;
             case "trs": await TrsSummary(tenantId, s, all, today, company); break;
             default: return null;
         }

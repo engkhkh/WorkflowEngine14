@@ -87,7 +87,7 @@ export class BizPageComponent implements OnInit {
     this.erp.users().subscribe(u => this.users.set(u));
     this.erp.lookup(this.module, 'customers', co).subscribe({ next: l => this.lk.update(x => ({ ...x, customers: l })), error: () => undefined });
     if (this.module === 'so' || this.module === 'qa') this.erp.loadItems(this.module, co).subscribe();
-    const refs: Partial<Record<ErpModule, ErpKind[]>> = { so: ['pricelist'], hd: ['contract', 'ticket'], sub: ['plan'], exp: ['category'], qa: ['plan'], flt: ['vehicle', 'driver'], lms: ['course', 'session'], grc: ['control'], crd: ['limit'], ctr: ['contract'] };
+    const refs: Partial<Record<ErpModule, ErpKind[]>> = { so: ['pricelist'], hd: ['contract', 'ticket'], sub: ['plan'], exp: ['category'], qa: ['plan'], flt: ['vehicle', 'driver'], lms: ['course', 'session'], grc: ['control'], crd: ['limit'], ctr: ['contract'], esg: ['factor'] };
     for (const k of refs[this.module] ?? []) this.erp.refresh(this.module, k, co).subscribe();
     this.sections = this.build(`${this.module}/${this.page}`);
   }
@@ -361,6 +361,26 @@ export class BizPageComponent implements OnInit {
         fields: [code(), f('title', { required: true, table: true }), f('source', { table: true }), f('severity', { type: 'select', table: true, def: 'Medium', options: this.opts(['Low', 'Medium', 'High', 'Critical']) }),
           f('description', { type: 'textarea' }), f('dueDate', { type: 'date', table: true }), owner(), { key: 'actionPlan', label: 'biz.f.actionPlan', calc: r => r.data['actionPlan'] ?? '' },
           { key: 'resolution', label: 'biz.f.resolution', calc: r => r.data['resolution'] ?? '' }, this.statusField(['Open', 'Remediating', 'Closed'], 'Open', true)],
+      }];
+      // ---------------------------------------------------------------- sustainability
+      case 'esg/factors': return [{
+        kind: 'factor', canManage: can('esg.data.manage'), newLabel: 'biz.new.factor', emptyKey: 'common.noData', statuses: ACTIVE,
+        fields: [code(), f('name', { required: true, table: true }), f('category', { type: 'select', required: true, table: true, def: 'Electricity', options: this.opts(['Electricity', 'Fuel', 'Travel', 'Waste', 'Water', 'Other']) }),
+          f('unit', { required: true, table: true }), f('kgPerUnit', { type: 'number', required: true, table: true, def: 0 }), f('source'), this.statusField(ACTIVE, 'Active')],
+      }];
+      case 'esg/activities': return [{
+        kind: 'activity', canManage: can('esg.data.manage'), newLabel: 'biz.new.activity', emptyKey: 'common.noData', scopeBranch: true, statuses: ['Draft', 'Verified'], editable: r => r.status === 'Draft',
+        actions: [this.act('verify', ['Draft'], 'esg.verify', [], false, 'biz.m.note', r => r.createdBy !== this.me())],
+        fields: [code(), f('date', { type: 'date', required: true, table: true, def: today() }), f('factor', { type: 'select', required: true, table: true, options: this.refOpts('factor', 'name') }),
+          f('quantity', { type: 'number', required: true, table: true, def: 0 }), f('site', { table: true }), { key: 'category', label: 'biz.f.category', table: true, calc: r => r.data['category'] ?? '' },
+          { key: 'emissionsKg', label: 'biz.f.emissionsKg', table: true, calc: r => r.data['emissionsKg'] ?? '' }, this.statusField(['Draft', 'Verified'], 'Draft', true), notes()],
+      }];
+      case 'esg/targets': return [{
+        kind: 'target', canManage: can('esg.targets.manage'), newLabel: 'biz.new.target', emptyKey: 'common.noData', statuses: ['Active', 'Achieved', 'Missed'], editable: r => r.status === 'Active',
+        actions: [this.act('achieve', ['Active'], 'esg.targets.manage', ['note'], false, 'biz.f.closeNote'), this.act('miss', ['Active'], 'esg.targets.manage', ['note'], true, 'biz.m.reason')],
+        fields: [code(), f('title', { required: true, table: true }), f('baselineYear', { type: 'number', required: true, table: true, def: new Date().getFullYear() - 1 }), f('baselineTonnes', { type: 'number', required: true, table: true, def: 0 }),
+          f('targetYear', { type: 'number', required: true, table: true, def: new Date().getFullYear() + 4 }), f('reductionPct', { type: 'number', required: true, table: true, def: 20 }),
+          { key: 'closeNote', label: 'biz.f.closeNote', calc: r => r.data['closeNote'] ?? '' }, this.statusField(['Active', 'Achieved', 'Missed'], 'Active', true)],
       }];
       // ---------------------------------------------------------------- treasury
       case 'trs/facilities': return [{

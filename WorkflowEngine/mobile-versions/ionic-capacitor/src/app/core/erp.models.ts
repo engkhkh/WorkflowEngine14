@@ -2,7 +2,7 @@
  * Manufacturing, Projects and CRM data model (mirrors backend/.../Models/Modules.cs and Controllers/ModulesController.cs).
  * Every row is an ErpRec: Module / Kind / Code / Company / Branch / Status / Ref are columns, the rest is in `data`.
  */
-export type ErpModule = 'mfg' | 'prj' | 'crm' | 'proc' | 'scm' | 'wh' | 'ast' | 'pay' | 'epm' | 'bpm' | 'int' | 'bi' | 'arc' | 're' | 'gov' | 'so' | 'hd' | 'sub' | 'exp' | 'qa' | 'flt' | 'ehs' | 'grc' | 'lms' | 'crd' | 'ctr' | 'trs';
+export type ErpModule = 'mfg' | 'prj' | 'crm' | 'proc' | 'scm' | 'wh' | 'ast' | 'pay' | 'epm' | 'bpm' | 'int' | 'bi' | 'arc' | 're' | 'gov' | 'so' | 'hd' | 'sub' | 'exp' | 'qa' | 'flt' | 'ehs' | 'grc' | 'lms' | 'crd' | 'ctr' | 'trs' | 'esg';
 
 export type ErpKind =
   | 'bom' | 'workcenter' | 'machine' | 'workorder' | 'inspection' | 'maintenance' | 'plan'
@@ -13,7 +13,7 @@ export type ErpKind =
   | 'category' | 'incoming' | 'outgoing' | 'document' | 'appointment' | 'visitor' | 'todo'
   | 'property' | 'unit' | 'owner' | 'tenant' | 'lease' | 'installment' | 'sale' | 'request'
   | 'audit' | 'rule' | 'approval' | 'delegation' | 'customfield' | 'lot' | 'trackrule'
-  | 'incident' | 'risk' | 'permit' | 'control' | 'finding' | 'course' | 'session' | 'enrollment' | 'limit' | 'dunrun' | 'notice' | 'payrun' | 'obligation' | 'facility' | 'cashline'
+  | 'incident' | 'risk' | 'permit' | 'control' | 'finding' | 'course' | 'session' | 'enrollment' | 'limit' | 'dunrun' | 'notice' | 'payrun' | 'obligation' | 'facility' | 'cashline' | 'factor' | 'activity' | 'target'
   | 'pricelist' | 'order' | 'delivery' | 'sla' | 'ticket' | 'visit' | 'subscription' | 'invoice' | 'claim' | 'ncr' | 'vehicle' | 'driver' | 'fuel' | 'service'
   | 'setting';
 
@@ -204,6 +204,13 @@ export const ERP_MODULES: Record<ErpModule, ErpModuleDef> = {
       n('overview', 'bar-chart', ['trs.reports.view'], 'trs'), n('facilities', 'credit-card', ['trs.view'], 'trs'), n('forecast', 'trend', ['trs.view'], 'trs'),
     ],
     any: ['trs.view', 'trs.facilities.manage', 'trs.forecast.manage', 'trs.reports.view'],
+  },
+  esg: {
+    id: 'esg', route: '/sustainability', icon: 'globe', color: '#16a34a', titleKey: 'module.esg', subKey: 'esg.sub',
+    nav: [
+      n('overview', 'bar-chart', ['esg.reports.view'], 'esg'), n('activities', 'clipboard', ['esg.view'], 'esg'), n('factors', 'layers', ['esg.view'], 'esg'), n('targets', 'check-square', ['esg.view'], 'esg'),
+    ],
+    any: ['esg.view', 'esg.data.manage', 'esg.verify', 'esg.targets.manage', 'esg.reports.view'],
   },
   mfg: {
     id: 'mfg', route: '/mfg', icon: 'factory', color: '#f97316', titleKey: 'module.mfg', subKey: 'mfg.sub',

@@ -91,6 +91,8 @@ public static class AssistantCatalog
         new("grc", "risk", "grc.view", "Risk register", "سجل المخاطر", "risk", "Risk & compliance", "المخاطر والامتثال"),
         new("grc", "control", "grc.view", "Controls", "الضوابط", "control", "Risk & compliance", "المخاطر والامتثال"),
         new("grc", "finding", "grc.view", "Audit findings", "ملاحظات التدقيق", "finding", "Risk & compliance", "المخاطر والامتثال"),
+        new("esg", "activity", "esg.view", "Emission activities", "أنشطة الانبعاثات", "activity", "Sustainability", "الاستدامة"),
+        new("esg", "target", "esg.view", "Emission targets", "أهداف الانبعاثات", "target", "Sustainability", "الاستدامة"),
         new("trs", "facility", "trs.view", "Bank facilities", "التسهيلات البنكية", "facility", "Treasury", "الخزينة"),
         new("trs", "cashline", "trs.view", "Cash forecast lines", "بنود توقع النقد", "cashline", "Treasury", "الخزينة"),
         new("ctr", "contract", "ctr.view", "Contracts", "العقود", "contract", "Contracts", "العقود"),

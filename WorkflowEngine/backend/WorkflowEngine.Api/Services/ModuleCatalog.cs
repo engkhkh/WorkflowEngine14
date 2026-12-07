@@ -37,6 +37,7 @@ public static class ModuleCatalog
         new("crd",       "crd",     "credit",      "credit-card"),
         new("ctr",       "ctr",     "contracts",   "file"),
         new("trs",       "trs",     "treasury",    "wallet"),
+        new("esg",       "esg",     "sustainability", "globe"),
         new("gov",       "gov",     "governance",  "shield"),
         new("pay",       "pay",     "payroll",     "wallet"),
         new("epm",       "epm",     "epm",         "bar-chart"),

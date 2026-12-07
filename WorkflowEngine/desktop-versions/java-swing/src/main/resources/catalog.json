@@ -1808,6 +1808,100 @@
       ]
     },
     {
+      "id": "esg",
+      "en": "Sustainability",
+      "ar": "الاستدامة",
+      "kinds": [
+        {
+          "kind": "activity",
+          "en": "Activity data",
+          "ar": "بيانات الأنشطة",
+          "view": "esg.view",
+          "manage": "esg.data.manage",
+          "readOnly": false,
+          "template": {
+            "date": "",
+            "factor": "",
+            "quantity": 0,
+            "site": "",
+            "notes": ""
+          },
+          "actions": [
+            {
+              "op": "verify",
+              "en": "Verify",
+              "ar": "تحقق",
+              "when": [
+                "Draft"
+              ],
+              "priv": "esg.verify"
+            }
+          ]
+        },
+        {
+          "kind": "factor",
+          "en": "Emission factors",
+          "ar": "معاملات الانبعاثات",
+          "view": "esg.view",
+          "manage": "esg.data.manage",
+          "readOnly": false,
+          "template": {
+            "name": "",
+            "category": "Electricity",
+            "unit": "",
+            "kgPerUnit": 0,
+            "source": ""
+          }
+        },
+        {
+          "kind": "target",
+          "en": "Targets",
+          "ar": "الأهداف",
+          "view": "esg.view",
+          "manage": "esg.targets.manage",
+          "readOnly": false,
+          "template": {
+            "title": "",
+            "baselineYear": 2025,
+            "baselineTonnes": 0,
+            "targetYear": 2030,
+            "reductionPct": 20
+          },
+          "actions": [
+            {
+              "op": "achieve",
+              "en": "Mark achieved",
+              "ar": "تحقق الهدف",
+              "when": [
+                "Active"
+              ],
+              "priv": "esg.targets.manage",
+              "ask": [
+                "note"
+              ],
+              "noteEn": "Closing note",
+              "noteAr": "ملاحظة الإغلاق"
+            },
+            {
+              "op": "miss",
+              "en": "Mark missed",
+              "ar": "لم يتحقق",
+              "when": [
+                "Active"
+              ],
+              "priv": "esg.targets.manage",
+              "ask": [
+                "note"
+              ],
+              "danger": true,
+              "noteEn": "Reason",
+              "noteAr": "السبب"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "prj",
       "en": "Projects",
       "ar": "المشاريع",

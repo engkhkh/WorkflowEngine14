@@ -31,7 +31,7 @@ public class BizActDto
 /// </summary>
 public partial class ModulesController
 {
-    private static bool IsBiz(string module) => module is "so" or "hd" or "sub" or "exp" or "qa" or "flt" or "ehs" or "grc" or "lms" or "crd" or "ctr" or "trs";
+    private static bool IsBiz(string module) => module is "so" or "hd" or "sub" or "exp" or "qa" or "flt" or "ehs" or "grc" or "lms" or "crd" or "ctr" or "trs" or "esg";
 
     private sealed record BK(string View, string Manage, string Prefix, string Default, string[] Statuses, string[]? Req = null, string[]? NonNeg = null,
         bool Act = false, bool Sys = false, string[]? Final = null, string[]? EditIn = null, string[]? Keep = null);
@@ -93,6 +93,12 @@ public partial class ModulesController
             Act: true, Final: new[] { "Done", "Cancelled" }, EditIn: new[] { "Planned" }, Keep: new[] { "completedAt", "cancelReason" }),
         [("lms", "enrollment")] = new("lms.view", "lms.enroll", "ENR", "Enrolled", new[] { "Enrolled", "Completed", "Failed", "Cancelled" }, new[] { "session", "employee" }, null,
             Act: true, Final: new[] { "Completed", "Failed", "Cancelled" }, EditIn: new[] { "Enrolled" }, Keep: new[] { "course", "completedAt", "completedBy", "score", "expiresAt", "cancelReason" }),
+        // ---- sustainability
+        [("esg", "factor")] = new("esg.view", "esg.data.manage", "EF", "Active", new[] { "Active", "Inactive" }, new[] { "name", "category", "unit", "kgPerUnit" }, new[] { "kgPerUnit" }),
+        [("esg", "activity")] = new("esg.view", "esg.data.manage", "EA", "Draft", new[] { "Draft", "Verified" }, new[] { "date", "factor", "quantity" }, new[] { "quantity" },
+            Act: true, Final: new[] { "Verified" }, EditIn: new[] { "Draft" }, Keep: new[] { "emissionsKg", "category", "unit", "verifiedBy", "verifiedAt" }),
+        [("esg", "target")] = new("esg.view", "esg.targets.manage", "TG", "Active", new[] { "Active", "Achieved", "Missed" }, new[] { "title", "baselineYear", "targetYear", "baselineTonnes", "reductionPct" }, new[] { "baselineTonnes", "reductionPct" },
+            Act: true, Final: new[] { "Achieved", "Missed" }, EditIn: new[] { "Active" }, Keep: new[] { "closedAt", "closedBy", "closeNote" }),
         // ---- treasury
         [("trs", "facility")] = new("trs.view", "trs.facilities.manage", "FAC", "Active", new[] { "Active", "Closed" }, new[] { "name", "lender", "type", "limit", "startDate", "maturityDate" }, new[] { "limit", "rate" },
             Act: true, Final: new[] { "Closed" }, EditIn: new[] { "Active" }, Keep: new[] { "drawn", "lastDrawAt", "lastRepayAt", "closedAt", "closedBy" }),
@@ -273,6 +279,8 @@ public partial class ModulesController
                 return await ValidateCtr(tenantId, kind, r, d);
             case ("trs", _):
                 return await ValidateTrs(kind, d);
+            case ("esg", _):
+                return await ValidateEsg(tenantId, kind, r, d);
             case ("flt", "vehicle"):
                 {
                     var plate = FinJson.S(d, "plate").Trim();
@@ -324,6 +332,7 @@ public partial class ModulesController
             ("grc", "finding", "close") => "grc.findings.approve",
             ("crd", "payrun", "approve") => "crd.payruns.approve",
             ("ctr", "contract", "approve") => "ctr.contracts.approve",
+            ("esg", "activity", "verify") => "esg.verify",
             ("ctr", "contract", "terminate") => "ctr.contracts.approve",
             _ => bk.Manage
         };
@@ -598,6 +607,13 @@ public partial class ModulesController
                         var v = await BizByCode(tenantId, "flt", "vehicle", FinJson.S(d, "vehicle"), true);
                         if (v != null && v.Status == "InService" && rec.Status == "InProgress") { v.Status = "Active"; v.UpdatedAt = now; }
                         rec.Status = "Cancelled"; rec.Data = FinJson.WithValues(rec.Data, new() { ["resolution"] = note });
+                        break;
+                    }
+                case ("esg", _, _):
+                    {
+                        var err = ActEsg(kind, op, rec, d, note, now);
+                        if (err == "404") return NotFound();
+                        if (err != null) return Bad(err);
                         break;
                     }
                 case ("trs", _, _):
