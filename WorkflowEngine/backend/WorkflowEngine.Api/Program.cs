@@ -35,6 +35,7 @@ builder.Services.AddSingleton<IScriptRunner, ScriptRunner>();
 builder.Services.AddSingleton<IActivityFileLogger, ActivityFileLogger>();
 builder.Services.AddSingleton<IBusinessHoursCalculator, BusinessHoursCalculator>();
 builder.Services.AddHostedService<TaskEscalationHostedService>();
+builder.Services.AddHostedService<ContractLifecycleHostedService>();
 
 // Billing: monthly invoices (5 USD per user, 3 USD above 100 users) paid by Visa / mada through a hosted payment page
 builder.Services.AddScoped<IBillingService, BillingService>();

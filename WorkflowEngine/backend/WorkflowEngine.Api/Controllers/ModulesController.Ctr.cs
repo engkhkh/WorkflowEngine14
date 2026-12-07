@@ -8,7 +8,7 @@ namespace WorkflowEngine.Api.Controllers;
 
 /// <summary>
 /// Contract management (SAP contract lifecycle / Oracle contracts), on the ERP record table.
-///   contract   : Draft -> InReview -> Active -> Terminated (approval by a second person, renewal extends the end date)
+///   contract   : Draft -> InReview -> Active -> Expired (end date passed; daily sweep) / Terminated (approval by a second person, renewal extends the end date)
 ///   obligation : a deliverable, payment or renewal notice due under a contract (Open -> Done / Cancelled)
 /// </summary>
 public partial class ModulesController
@@ -59,7 +59,8 @@ public partial class ModulesController
                 return null;
             case ("contract", "renew"):
                 {
-                    if (rec.Status != "Active") return "Only an active contract can be renewed.";
+                    if (rec.Status != "Active" && rec.Status != "Expired") return "Only an active or expired contract can be renewed.";
+                    rec.Status = "Active";
                     var months = (int)FinJson.D(d, "termMonths"); if (months <= 0) return "Set a renewal term (months) on the contract first.";
                     BizDate(FinJson.S(d, "endDate"), out var e);
                     var from = e.Date < ClientClock.Today.Date ? ClientClock.Today.Date : e.Date;

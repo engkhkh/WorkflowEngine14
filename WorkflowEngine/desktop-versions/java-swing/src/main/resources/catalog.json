@@ -1636,7 +1636,8 @@
               "en": "Renew",
               "ar": "تجديد",
               "when": [
-                "Active"
+                "Active",
+                "Expired"
               ],
               "priv": "ctr.contracts.manage"
             },

@@ -400,15 +400,15 @@ export class BizPageComponent implements OnInit {
       }];
       // ---------------------------------------------------------------- contracts
       case 'ctr/contracts': return [{
-        kind: 'contract', canManage: can('ctr.contracts.manage'), newLabel: 'biz.new.contract', emptyKey: 'common.noData', scopeBranch: true, statuses: ['Draft', 'InReview', 'Active', 'Terminated'], editable: r => r.status === 'Draft',
+        kind: 'contract', canManage: can('ctr.contracts.manage'), newLabel: 'biz.new.contract', emptyKey: 'common.noData', scopeBranch: true, statuses: ['Draft', 'InReview', 'Active', 'Expired', 'Terminated'], editable: r => r.status === 'Draft',
         actions: [this.act('submit', ['Draft'], 'ctr.contracts.manage'), this.act('approve', ['InReview'], 'ctr.contracts.approve', [], false, 'biz.m.note', r => r.createdBy !== this.me() && r.data['submittedBy'] !== this.me()),
-          this.act('reject', ['InReview'], 'ctr.contracts.approve', ['note'], true, 'biz.m.reason'), this.act('renew', ['Active'], 'ctr.contracts.manage'),
+          this.act('reject', ['InReview'], 'ctr.contracts.approve', ['note'], true, 'biz.m.reason'), this.act('renew', ['Active', 'Expired'], 'ctr.contracts.manage'),
           this.act('terminate', ['Active'], 'ctr.contracts.approve', ['note'], true, 'biz.m.reason')],
         fields: [code(), f('title', { required: true, table: true }), f('type', { type: 'select', table: true, def: 'Service', options: this.opts(['Customer', 'Supplier', 'Service', 'Lease', 'Employment', 'NDA', 'Other']) }),
           f('party', { required: true, table: true }), f('value', { type: 'money', table: true, def: 0 }), f('startDate', { type: 'date', required: true, table: true, def: today() }), f('endDate', { type: 'date', required: true, table: true, def: today() }),
           f('autoRenew', { type: 'bool' }), f('termMonths', { type: 'number', def: 12 }), f('noticeDays', { type: 'number', def: 30 }), { key: 'owner', label: 'biz.f.owner', type: 'select', options: this.userOpts },
           f('description', { type: 'textarea' }), { key: 'renewals', label: 'biz.f.renewals', calc: r => r.data['renewals'] ?? 0 }, { key: 'rejectReason', label: 'biz.f.rejectReason', calc: r => r.data['rejectReason'] ?? '' },
-          this.statusField(['Draft', 'InReview', 'Active', 'Terminated'], 'Draft', true)],
+          this.statusField(['Draft', 'InReview', 'Active', 'Expired', 'Terminated'], 'Draft', true)],
       }];
       case 'ctr/obligations': return [{
         kind: 'obligation', canManage: can('ctr.obligations.manage'), newLabel: 'biz.new.obligation', emptyKey: 'common.noData', scopeBranch: true, statuses: ['Open', 'Done', 'Cancelled'], editable: r => r.status === 'Open',
