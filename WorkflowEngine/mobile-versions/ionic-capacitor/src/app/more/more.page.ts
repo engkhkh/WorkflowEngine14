@@ -24,6 +24,7 @@ import { HR_ANY } from '../core/hr.models';
 import { FIN_ANY } from '../core/fin.models';
 import { POS_ANY } from '../core/pos.models';
 import { HOS_ANY } from '../hospital/hospital.service';
+import { CAL_ANY } from '../calendar/calendar.service';
 
 /** portal icon name -> Ionicon */
 const ICONS: Record<string, string> = { factory: 'construct-outline', briefcase: 'briefcase-outline', target: 'locate-outline', cart: 'cart-outline', globe: 'globe-outline',
@@ -113,6 +114,8 @@ export class MorePage {
     if (!L.isNavHidden('finance') && (a.can('finance.view') || a.canAny(...FIN_ANY))) out.push({ route: '/finance', title: 'module.finance', icon: 'wallet-outline' });
     if (!L.isNavHidden('pos') && a.canAny(...POS_ANY)) out.push({ route: '/pos', title: 'module.pos', icon: ICONS['store'] });
     if (!L.isNavHidden('hospital') && a.canAny(...HOS_ANY)) out.push({ route: '/hospital', title: 'module.hospital', icon: 'medkit-outline' });
+    if (!L.isNavHidden('calendar') && a.canAny(...CAL_ANY)) out.push({ route: '/calendar', title: 'module.calendar', icon: 'calendar-outline' });
+    if (!L.isNavHidden('custom') && a.can('cus.view')) out.push({ route: '/custom', title: 'module.custom', icon: 'construct-outline' });
     if (!L.isNavHidden('muslim') && a.can('mus.view')) out.push({ route: '/muslim', title: 'module.muslim', icon: 'moon-outline' });
     for (const m of Object.values(ERP_MODULES)) if (!L.isNavHidden(m.id) && a.canAny(...m.any)) out.push({ route: m.route, title: m.titleKey, icon: ICONS[m.icon] ?? 'apps-outline' });
     return out;

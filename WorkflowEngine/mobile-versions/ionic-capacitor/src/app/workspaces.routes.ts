@@ -5,6 +5,7 @@ import { FIN_ANY } from './core/fin.models';
 import { POS_ANY } from './core/pos.models';
 import { HOS_ANY } from './hospital/hospital.service';
 import { ERP_ROUTES } from './erp/erp.routes';
+import { CAL_ANY } from './calendar/calendar.service';
 
 /**
  * Workspaces of the portal (HR, Finance, Point of sale and the ERP modules) run on the phone with the SAME screens, privileges and API.
@@ -94,10 +95,32 @@ const muslimRoute: any = {
     ]
   };
 
+const calendarRoute: any = {
+    // Calendar & meetings (cal.*): same screens and privileges as the portal
+    path: 'calendar', canActivate: [authGuard, permGuard(...CAL_ANY)],
+    loadComponent: () => import('./calendar/calendar-shell.component').then(m => m.CalendarShellComponent),
+    children: [
+      { path: '', pathMatch: 'full', redirectTo: 'view' },
+      { path: 'view', loadComponent: () => import('./calendar/cal-view.component').then(m => m.CalViewComponent) },
+      { path: 'todos', loadComponent: () => import('./calendar/cal-todos.component').then(m => m.CalTodosComponent) },
+      { path: 'room/:id', canActivate: [permGuard('cal.meetings.join')], loadComponent: () => import('./calendar/cal-room.component').then(m => m.CalRoomComponent) },
+      { path: 'settings', canActivate: [permGuard('cal.settings')], loadComponent: () => import('./calendar/cal-settings.component').then(m => m.CalSettingsComponent) },
+    ]
+  };
+
+const customRoute: any = {
+    // Custom modules built in the designer
+    path: 'custom', canActivate: [authGuard, permGuard('cus.view')],
+    children: [
+      { path: '', pathMatch: 'full', loadComponent: () => import('./custom/custom-index.component').then(m => m.CustomIndexComponent) },
+      { path: ':key', loadComponent: () => import('./custom/custom-module.component').then(m => m.CustomModuleComponent) },
+    ]
+  };
+
 const wrap = (r: any) => ({
   path: r.path, canActivate: r.canActivate,
   loadComponent: () => import('./shared/workspace-host.page').then(m => m.WorkspaceHostPage),
   children: [{ path: '', data: r.data, loadComponent: r.loadComponent, children: r.children }]
 });
 
-export const WORKSPACE_ROUTES: Routes = [hrRoute, posRoute, finRoute, hospitalRoute, muslimRoute, ...ERP_ROUTES].map(wrap);
+export const WORKSPACE_ROUTES: Routes = [hrRoute, posRoute, finRoute, hospitalRoute, muslimRoute, calendarRoute, customRoute, ...ERP_ROUTES].map(wrap);
