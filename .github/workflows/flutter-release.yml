@@ -49,7 +49,8 @@ jobs:
 
       - name: Generate android/ and ios/ folders
         working-directory: ${{ env.APP_DIR }}
-        run: flutter create . --platforms=android,ios --org "${APP_ID%.*}" --project-name workflow_erp
+        run: |
+          flutter create . --platforms=android,ios --org "${APP_ID%.*}" --project-name workflow_erp
           rm -rf test
 
       - name: Set the application id
@@ -124,7 +125,8 @@ jobs:
           echo "name=$N" >> "$GITHUB_OUTPUT"
       - name: Generate ios/
         working-directory: ${{ env.APP_DIR }}
-        run: flutter create . --platforms=android,ios --org "${APP_ID%.*}" --project-name workflow_erp
+        run: |
+          flutter create . --platforms=android,ios --org "${APP_ID%.*}" --project-name workflow_erp
           rm -rf test
       - name: Patch platform files
         working-directory: ${{ env.APP_DIR }}
