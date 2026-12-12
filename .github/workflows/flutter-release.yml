@@ -50,6 +50,7 @@ jobs:
       - name: Generate android/ and ios/ folders
         working-directory: ${{ env.APP_DIR }}
         run: flutter create . --platforms=android,ios --org "${APP_ID%.*}" --project-name workflow_erp
+          rm -rf test
 
       - name: Set the application id
         working-directory: ${{ env.APP_DIR }}
@@ -124,6 +125,7 @@ jobs:
       - name: Generate ios/
         working-directory: ${{ env.APP_DIR }}
         run: flutter create . --platforms=android,ios --org "${APP_ID%.*}" --project-name workflow_erp
+          rm -rf test
       - name: Patch platform files
         working-directory: ${{ env.APP_DIR }}
         run: python3 tool/prepare_platforms.py .
