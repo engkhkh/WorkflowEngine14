@@ -1051,6 +1051,7 @@ export const DE: Record<string, string> = {
   "fin.def.expenseAccount": "Standard-Aufwandskonto",
   "fin.def.vatInput": "Vorsteuer",
   "fin.def.vatOutput": "Umsatzsteuer",
+  "fin.def.feeAccount": "Mahngebühren-Erlös",
   "fin.def.deprExpense": "Abschreibungsaufwand",
   "fin.def.deprAccum": "Kumulierte Abschreibungen",
   "fin.cur.new": "Neue Währung",

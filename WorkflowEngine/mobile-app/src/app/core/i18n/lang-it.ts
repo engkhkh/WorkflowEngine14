@@ -1051,6 +1051,7 @@ export const IT: Record<string, string> = {
   "fin.def.expenseAccount": "Conto costi predefinito",
   "fin.def.vatInput": "IVA a credito",
   "fin.def.vatOutput": "IVA a debito",
+  "fin.def.feeAccount": "Ricavi spese di sollecito",
   "fin.def.deprExpense": "Costo ammortamento",
   "fin.def.deprAccum": "Fondo ammortamento",
   "fin.cur.new": "Nuova valuta",

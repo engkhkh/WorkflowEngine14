@@ -1051,6 +1051,7 @@ export const FR: Record<string, string> = {
   "fin.def.expenseAccount": "Compte de charge par défaut",
   "fin.def.vatInput": "TVA déductible",
   "fin.def.vatOutput": "TVA collectée",
+  "fin.def.feeAccount": "Produit des frais de relance",
   "fin.def.deprExpense": "Dotation aux amortissements",
   "fin.def.deprAccum": "Amortissements cumulés",
   "fin.cur.new": "Nouvelle devise",

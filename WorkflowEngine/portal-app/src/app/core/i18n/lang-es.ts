@@ -1051,6 +1051,7 @@ export const ES: Record<string, string> = {
   "fin.def.expenseAccount": "Cuenta de gastos predeterminada",
   "fin.def.vatInput": "IVA soportado",
   "fin.def.vatOutput": "IVA repercutido",
+  "fin.def.feeAccount": "Ingreso por cargos de reclamación",
   "fin.def.deprExpense": "Gasto por depreciación",
   "fin.def.deprAccum": "Depreciación acumulada",
   "fin.cur.new": "Nueva moneda",

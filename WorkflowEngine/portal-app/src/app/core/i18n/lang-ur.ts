@@ -1051,6 +1051,7 @@ export const UR: Record<string, string> = {
   "fin.def.expenseAccount": "ڈیفالٹ اخراجات اکاؤنٹ",
   "fin.def.vatInput": "ان پٹ ٹیکس (قابل واپسی)",
   "fin.def.vatOutput": "آؤٹ پٹ ٹیکس (قابل ادائیگی)",
+  "fin.def.feeAccount": "یاد دہانی فیس آمدنی",
   "fin.def.deprExpense": "فرسودگی کا خرچ",
   "fin.def.deprAccum": "جمع شدہ فرسودگی",
   "fin.cur.new": "نئی کرنسی",

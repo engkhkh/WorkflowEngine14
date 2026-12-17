@@ -71,6 +71,6 @@ export const FIN_ANY: string[] = FIN_NAV.flatMap(n => n.any);
 
 export interface FinControls { enforceSod?: boolean; matchTolerancePct?: number; }
 export interface FinDefaults {
-  arAccount?: string; apAccount?: string; bankAccount?: string; revenueAccount?: string; vatInput?: string; vatOutput?: string;
+  arAccount?: string; apAccount?: string; bankAccount?: string; revenueAccount?: string; vatInput?: string; vatOutput?: string; feeAccount?: string;
   deprExpense?: string; deprAccum?: string; expenseAccount?: string;
 }

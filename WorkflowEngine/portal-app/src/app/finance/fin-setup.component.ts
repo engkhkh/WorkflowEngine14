@@ -48,7 +48,7 @@ export class FinSetupComponent implements OnInit {
   tab = signal<Tab>('controls');
   ctl: { enforceSod: boolean; matchTolerancePct: number } = { enforceSod: false, matchTolerancePct: 2 };
   def: Record<string, string> = {};
-  defKeys: (keyof FinDefaults)[] = ['arAccount', 'apAccount', 'bankAccount', 'revenueAccount', 'expenseAccount', 'vatInput', 'vatOutput', 'deprExpense', 'deprAccum'];
+  defKeys: (keyof FinDefaults)[] = ['arAccount', 'apAccount', 'bankAccount', 'revenueAccount', 'expenseAccount', 'vatInput', 'vatOutput', 'feeAccount', 'deprExpense', 'deprAccum'];
   msg = ''; error = '';
   accounts = () => this.fin.ref('account').filter(a => !a.data?.['isHeader'] && a.status !== 'Inactive').sort((x, y) => (x.code ?? '').localeCompare(y.code ?? ''));
   label(r: any) { return recLabel(r, this.i18n); }

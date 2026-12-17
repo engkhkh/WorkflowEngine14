@@ -1054,6 +1054,7 @@ export const DICTIONARY: Record<string, { en: string; ar: string }> = {
   "fin.def.expenseAccount": { en: "Default expense account", ar: "حساب المصروف الافتراضي" },
   "fin.def.vatInput": { en: "VAT input (recoverable)", ar: "ضريبة المدخلات" },
   "fin.def.vatOutput": { en: "VAT output (payable)", ar: "ضريبة المخرجات" },
+  "fin.def.feeAccount": { en: "Dunning fee income", ar: "إيراد رسوم المطالبة" },
   "fin.def.deprExpense": { en: "Depreciation expense", ar: "مصروف الإهلاك" },
   "fin.def.deprAccum": { en: "Accumulated depreciation", ar: "الإهلاك المتراكم" },
   "fin.cur.new": { en: "New currency", ar: "عملة جديدة" },
