@@ -12,7 +12,7 @@ namespace WorkflowEngine.Api.Controllers;
 ///   dunrun  : a dunning run (Draft -> Done) turns overdue customer invoices into notices of level 1 (1-30 days), 2 (31-60) or 3 (over 60), once per invoice and level; level 3 can block the customer
 ///   notice  : one dunning letter (Open -> Sent / Cancelled), created by a run
 ///   payrun  : a supplier payment run (Draft -> Proposed -> Approved -> Released / Cancelled): proposes the approved supplier invoices that fall due, a second person approves,
-///             releasing stamps each invoice with the run so it can't be paid twice, and (option markPaid) sets them to Paid, which needs finance.ap.approve and a releaser who didn't approve the invoice
+///             releasing stamps each invoice with the run so it can't be paid twice, and (option markPaid) sets them to Paid, which needs finance.ap.approve and a releaser who didn't approve the invoice; the ledger entry (debit payables, credit bank) is drafted for finance to post
 /// </summary>
 public partial class ModulesController
 {
@@ -211,7 +211,9 @@ public partial class ModulesController
                         if (markPaid) { x.Status = "Paid"; vals["paidAt"] = now; vals["paidBy"] = Username; }
                         x.Data = FinJson.WithValues(x.Data, vals); x.UpdatedAt = now;
                     }
-                    rec.Status = "Released"; rec.Data = FinJson.WithValues(rec.Data, new() { ["releasedAt"] = now, ["releasedBy"] = Username, ["paidInvoices"] = markPaid });
+                    string? journal = null;
+                    if (markPaid) journal = await DraftPaymentJournal(tenantId, rec, invs, R2(invs.Sum(x => CredOpen(FinJson.Obj(x.Data)))));
+                    rec.Status = "Released"; rec.Data = FinJson.WithValues(rec.Data, new() { ["releasedAt"] = now, ["releasedBy"] = Username, ["paidInvoices"] = markPaid, ["journal"] = journal ?? "" });
                     return null;
                 }
             case ("payrun", "cancel"):
@@ -237,5 +239,28 @@ public partial class ModulesController
         s.Lists.Add(S("noticesByLevel", open.GroupBy(x => "L" + (int)FinJson.D(x.d, "level")).Select(g => (g.Key, (decimal)g.Count()))));
         s.Lists.Add(S("runsByStatus", Cnt("payrun")));
         s.Lists.Add(S("exposureByCustomer", lim.Where(x => FinJson.D(x.d, "exposure") > 0).OrderByDescending(x => FinJson.D(x.d, "exposure")).Take(8).Select(x => (FinJson.S(x.d, "customer"), FinJson.D(x.d, "exposure")))));
+    }
+
+    /// <summary>Drafts the ledger entry of a released payment run that paid its invoices (debit payables, credit bank). Finance reviews and posts it; nothing is drafted when the finance defaults have no payables/bank account.</summary>
+    private async Task<string?> DraftPaymentJournal(string tenantId, ErpRecord run, List<FinRecord> invs, decimal total)
+    {
+        if (total <= 0) return null;
+        var def = await _db.FinRecords.AsNoTracking().FirstOrDefaultAsync(r => r.TenantId == tenantId && r.Kind == "setting" && r.Code == "defaults" && (r.Company == run.Company || r.Company == null || r.Company == ""));
+        if (def == null) return null;
+        var dd = FinJson.Obj(def.Data);
+        string ap = FinJson.S(dd, "apAccount"), bank = FinJson.S(dd, "bankAccount");
+        if (ap == "" || bank == "") return null;
+        var code = "PRN-" + run.Code;
+        if (await _db.FinRecords.AnyAsync(r => r.TenantId == tenantId && r.Kind == "journal" && r.Code == code)) return code;
+        var lines = new List<object>
+        {
+            new { account = ap, debit = total, credit = 0m, memo = "Supplier payments " + run.Code },
+            new { account = bank, debit = 0m, credit = total, memo = "Payment run " + run.Code }
+        };
+        var j = new FinRecord { TenantId = tenantId, Kind = "journal", Code = code, Company = run.Company, Status = "Draft", CreatedBy = Username,
+            Data = System.Text.Json.JsonSerializer.Serialize(new { date = DateTime.UtcNow.ToString("yyyy-MM-dd"), memo = "Payment run " + run.Code + " (" + invs.Count + " invoices)", reference = run.Code, currency = "", rate = 1, lines }) };
+        _db.FinRecords.Add(j);
+        _db.FinAudits.Add(new FinAudit { TenantId = tenantId, Kind = "journal", RecordId = j.Id, Code = code, Action = "Created", UserName = Username, Summary = "Drafted from payment run " + run.Code });
+        return code;
     }
 }
