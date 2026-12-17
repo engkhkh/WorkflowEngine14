@@ -1456,7 +1456,10 @@
           "template": {
             "asOf": "",
             "minDays": 1,
-            "autoBlock": false
+            "autoBlock": false,
+            "fee1": 0,
+            "fee2": 0,
+            "fee3": 0
           },
           "actions": [
             {

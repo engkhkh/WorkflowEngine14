@@ -430,14 +430,15 @@ export class BizPageComponent implements OnInit {
         kind: 'dunrun', title: 'crd.sec.runs', canManage: can('crd.dunning.manage'), newLabel: 'biz.new.dunrun', emptyKey: 'common.noData', statuses: ['Draft', 'Done'], editable: r => r.status === 'Draft',
         actions: [this.act('run', ['Draft'], 'crd.dunning.manage')],
         fields: [code(), f('asOf', { type: 'date', table: true, def: today() }), f('minDays', { type: 'number', table: true, def: 1 }), f('autoBlock', { type: 'bool', table: true }),
+          f('fee1', { type: 'number', def: 0 }), f('fee2', { type: 'number', def: 0 }), f('fee3', { type: 'number', def: 0 }),
           { key: 'created', label: 'biz.f.created', table: true, calc: r => r.data['created'] ?? '' }, { key: 'blocked', label: 'biz.f.blockedCount', table: true, calc: r => r.data['blocked'] ?? '' },
-          { key: 'amount', label: 'biz.f.amount', table: true, calc: r => r.data['amount'] ?? '' }, this.statusField(['Draft', 'Done'], 'Draft', true)],
+          { key: 'amount', label: 'biz.f.amount', table: true, calc: r => r.data['amount'] ?? '' }, { key: 'feeJournal', label: 'biz.f.feeJournal', table: true, calc: r => r.data['feeJournal'] ?? '' }, this.statusField(['Draft', 'Done'], 'Draft', true)],
       }, {
         kind: 'notice', title: 'crd.sec.notices', canManage: false, newLabel: 'biz.new.notice', emptyKey: 'common.noData', statuses: ['Open', 'Sent', 'Cancelled'],
         actions: [this.act('send', ['Open'], 'crd.dunning.manage', ['note'], false, 'biz.f.channel'), this.act('cancel', ['Open', 'Sent'], 'crd.dunning.manage', ['note'], true, 'biz.m.reason')],
         fields: [code(), { key: 'customer', label: 'biz.f.customer', table: true, calc: r => r.data['customer'] ?? '' }, { key: 'invoice', label: 'biz.f.invoice', table: true, calc: r => r.data['invoice'] ?? '' },
           { key: 'amount', label: 'biz.f.amount', table: true, calc: r => r.data['amount'] ?? '' }, { key: 'daysOverdue', label: 'biz.f.daysOverdue', table: true, calc: r => r.data['daysOverdue'] ?? '' },
-          { key: 'level', label: 'biz.f.dunLevel', table: true, calc: r => r.data['level'] ?? '' }, this.statusField(['Open', 'Sent', 'Cancelled'], 'Open', true)],
+          { key: 'level', label: 'biz.f.dunLevel', table: true, calc: r => r.data['level'] ?? '' }, { key: 'fee', label: 'biz.f.fee', table: true, calc: r => r.data['fee'] ?? '' }, this.statusField(['Open', 'Sent', 'Cancelled'], 'Open', true)],
       }];
       case 'crd/payruns': return [{
         kind: 'payrun', canManage: can('crd.payruns.manage'), newLabel: 'biz.new.payrun', emptyKey: 'common.noData', statuses: ['Draft', 'Proposed', 'Approved', 'Released', 'Cancelled'], editable: r => r.status === 'Draft' || r.status === 'Proposed',

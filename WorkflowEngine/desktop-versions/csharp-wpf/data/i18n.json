@@ -1366,7 +1366,12 @@
   "erp.o.Water": "Water",
   "erp.st.Verified": "Verified",
   "erp.st.Achieved": "Achieved",
-  "erp.st.Missed": "Missed"
+  "erp.st.Missed": "Missed",
+  "biz.f.fee1": "Fee - level 1 (0-30 days)",
+  "biz.f.fee2": "Fee - level 2 (31-60 days)",
+  "biz.f.fee3": "Fee - level 3 (over 60 days)",
+  "biz.f.fee": "Dunning fee",
+  "biz.f.feeJournal": "Fee journal"
  },
  "ar": {
   "app.name": "نظام سير العمل",
@@ -2735,7 +2740,12 @@
   "erp.o.Water": "مياه",
   "erp.st.Verified": "متحقق منه",
   "erp.st.Achieved": "تحقق",
-  "erp.st.Missed": "لم يتحقق"
+  "erp.st.Missed": "لم يتحقق",
+  "biz.f.fee1": "رسوم - المستوى 1 (0-30 يوم)",
+  "biz.f.fee2": "رسوم - المستوى 2 (31-60 يوم)",
+  "biz.f.fee3": "رسوم - المستوى 3 (أكثر من 60 يوم)",
+  "biz.f.fee": "رسوم المطالبة",
+  "biz.f.feeJournal": "قيد الرسوم"
  },
  "fr": {
   "app.name": "Workflow ERP",
@@ -4104,7 +4114,12 @@
   "erp.o.Water": "Eau",
   "erp.st.Verified": "Vérifié",
   "erp.st.Achieved": "Atteint",
-  "erp.st.Missed": "Manqué"
+  "erp.st.Missed": "Manqué",
+  "biz.f.fee1": "Frais - niveau 1 (0-30 j)",
+  "biz.f.fee2": "Frais - niveau 2 (31-60 j)",
+  "biz.f.fee3": "Frais - niveau 3 (plus de 60 j)",
+  "biz.f.fee": "Frais de relance",
+  "biz.f.feeJournal": "Écriture des frais"
  },
  "es": {
   "app.name": "Workflow ERP",
@@ -5473,7 +5488,12 @@
   "erp.o.Water": "Agua",
   "erp.st.Verified": "Verificado",
   "erp.st.Achieved": "Logrado",
-  "erp.st.Missed": "No logrado"
+  "erp.st.Missed": "No logrado",
+  "biz.f.fee1": "Cargo - nivel 1 (0-30 días)",
+  "biz.f.fee2": "Cargo - nivel 2 (31-60 días)",
+  "biz.f.fee3": "Cargo - nivel 3 (más de 60 días)",
+  "biz.f.fee": "Cargo de reclamación",
+  "biz.f.feeJournal": "Asiento de cargos"
  },
  "ur": {
   "app.name": "Workflow ERP",
@@ -6842,7 +6862,12 @@
   "erp.o.Water": "پانی",
   "erp.st.Verified": "تصدیق شدہ",
   "erp.st.Achieved": "حاصل",
-  "erp.st.Missed": "ناکام"
+  "erp.st.Missed": "ناکام",
+  "biz.f.fee1": "فیس - لیول 1 (0-30 دن)",
+  "biz.f.fee2": "فیس - لیول 2 (31-60 دن)",
+  "biz.f.fee3": "فیس - لیول 3 (60 دن سے زیادہ)",
+  "biz.f.fee": "یاد دہانی فیس",
+  "biz.f.feeJournal": "فیس جرنل"
  },
  "de": {
   "app.name": "Workflow ERP",
@@ -8211,7 +8236,12 @@
   "erp.o.Water": "Wasser",
   "erp.st.Verified": "Verifiziert",
   "erp.st.Achieved": "Erreicht",
-  "erp.st.Missed": "Verfehlt"
+  "erp.st.Missed": "Verfehlt",
+  "biz.f.fee1": "Gebühr - Stufe 1 (0-30 Tage)",
+  "biz.f.fee2": "Gebühr - Stufe 2 (31-60 Tage)",
+  "biz.f.fee3": "Gebühr - Stufe 3 (über 60 Tage)",
+  "biz.f.fee": "Mahngebühr",
+  "biz.f.feeJournal": "Gebührenbuchung"
  },
  "it": {
   "app.name": "Workflow ERP",
@@ -9580,6 +9610,11 @@
   "erp.o.Water": "Acqua",
   "erp.st.Verified": "Verificato",
   "erp.st.Achieved": "Raggiunto",
-  "erp.st.Missed": "Mancato"
+  "erp.st.Missed": "Mancato",
+  "biz.f.fee1": "Spese - livello 1 (0-30 gg)",
+  "biz.f.fee2": "Spese - livello 2 (31-60 gg)",
+  "biz.f.fee3": "Spese - livello 3 (oltre 60 gg)",
+  "biz.f.fee": "Spese di sollecito",
+  "biz.f.feeJournal": "Registrazione spese"
  }
 }

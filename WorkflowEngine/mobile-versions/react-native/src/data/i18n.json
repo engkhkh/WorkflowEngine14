@@ -469,7 +469,12 @@
   "cus.noModules": "No custom modules yet",
   "cus.none": "No records",
   "cus.new": "New record",
-  "cus.required": "Fill in the required fields"
+  "cus.required": "Fill in the required fields",
+  "biz.f.fee1": "Fee - level 1 (0-30 days)",
+  "biz.f.fee2": "Fee - level 2 (31-60 days)",
+  "biz.f.fee3": "Fee - level 3 (over 60 days)",
+  "biz.f.fee": "Dunning fee",
+  "biz.f.feeJournal": "Fee journal"
  },
  "ar": {
   "app.name": "نظام سير العمل",
@@ -941,7 +946,12 @@
   "cus.noModules": "لا توجد وحدات مخصصة بعد",
   "cus.none": "لا توجد سجلات",
   "cus.new": "سجل جديد",
-  "cus.required": "املأ الحقول المطلوبة"
+  "cus.required": "املأ الحقول المطلوبة",
+  "biz.f.fee1": "رسوم - المستوى 1 (0-30 يوم)",
+  "biz.f.fee2": "رسوم - المستوى 2 (31-60 يوم)",
+  "biz.f.fee3": "رسوم - المستوى 3 (أكثر من 60 يوم)",
+  "biz.f.fee": "رسوم المطالبة",
+  "biz.f.feeJournal": "قيد الرسوم"
  },
  "fr": {
   "app.name": "Workflow ERP",
@@ -1413,7 +1423,12 @@
   "cus.noModules": "Aucun module personnalisé",
   "cus.none": "Aucun enregistrement",
   "cus.new": "Nouvel enregistrement",
-  "cus.required": "Remplissez les champs obligatoires"
+  "cus.required": "Remplissez les champs obligatoires",
+  "biz.f.fee1": "Frais - niveau 1 (0-30 j)",
+  "biz.f.fee2": "Frais - niveau 2 (31-60 j)",
+  "biz.f.fee3": "Frais - niveau 3 (plus de 60 j)",
+  "biz.f.fee": "Frais de relance",
+  "biz.f.feeJournal": "Écriture des frais"
  },
  "es": {
   "app.name": "Workflow ERP",
@@ -1885,7 +1900,12 @@
   "cus.noModules": "Aún no hay módulos personalizados",
   "cus.none": "Sin registros",
   "cus.new": "Nuevo registro",
-  "cus.required": "Complete los campos obligatorios"
+  "cus.required": "Complete los campos obligatorios",
+  "biz.f.fee1": "Cargo - nivel 1 (0-30 días)",
+  "biz.f.fee2": "Cargo - nivel 2 (31-60 días)",
+  "biz.f.fee3": "Cargo - nivel 3 (más de 60 días)",
+  "biz.f.fee": "Cargo de reclamación",
+  "biz.f.feeJournal": "Asiento de cargos"
  },
  "ur": {
   "app.name": "Workflow ERP",
@@ -2357,7 +2377,12 @@
   "cus.noModules": "ابھی کوئی ماڈیول نہیں",
   "cus.none": "کوئی ریکارڈ نہیں",
   "cus.new": "نیا ریکارڈ",
-  "cus.required": "لازمی خانے بھریں"
+  "cus.required": "لازمی خانے بھریں",
+  "biz.f.fee1": "فیس - لیول 1 (0-30 دن)",
+  "biz.f.fee2": "فیس - لیول 2 (31-60 دن)",
+  "biz.f.fee3": "فیس - لیول 3 (60 دن سے زیادہ)",
+  "biz.f.fee": "یاد دہانی فیس",
+  "biz.f.feeJournal": "فیس جرنل"
  },
  "de": {
   "app.name": "Workflow ERP",
@@ -2829,7 +2854,12 @@
   "cus.noModules": "Noch keine Module",
   "cus.none": "Keine Datensätze",
   "cus.new": "Neuer Datensatz",
-  "cus.required": "Pflichtfelder ausfüllen"
+  "cus.required": "Pflichtfelder ausfüllen",
+  "biz.f.fee1": "Gebühr - Stufe 1 (0-30 Tage)",
+  "biz.f.fee2": "Gebühr - Stufe 2 (31-60 Tage)",
+  "biz.f.fee3": "Gebühr - Stufe 3 (über 60 Tage)",
+  "biz.f.fee": "Mahngebühr",
+  "biz.f.feeJournal": "Gebührenbuchung"
  },
  "it": {
   "app.name": "Workflow ERP",
@@ -3301,6 +3331,11 @@
   "cus.noModules": "Nessun modulo personalizzato",
   "cus.none": "Nessun record",
   "cus.new": "Nuovo record",
-  "cus.required": "Compila i campi obbligatori"
+  "cus.required": "Compila i campi obbligatori",
+  "biz.f.fee1": "Spese - livello 1 (0-30 gg)",
+  "biz.f.fee2": "Spese - livello 2 (31-60 gg)",
+  "biz.f.fee3": "Spese - livello 3 (oltre 60 gg)",
+  "biz.f.fee": "Spese di sollecito",
+  "biz.f.feeJournal": "Registrazione spese"
  }
 }

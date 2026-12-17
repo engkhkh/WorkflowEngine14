@@ -125,7 +125,8 @@ public partial class ModulesController
                     var inv = await _db.FinRecords.AsNoTracking().Where(x => x.TenantId == tenantId && x.Kind == "arinvoice" && x.Status == "Issued").ToListAsync();
                     var notices = await _db.ErpRecords.Where(x => x.TenantId == tenantId && x.Module == "crd" && x.Kind == "notice" && x.Status != "Cancelled").ToListAsync();
                     var limits = await _db.ErpRecords.Where(x => x.TenantId == tenantId && x.Module == "crd" && x.Kind == "limit").ToListAsync();
-                    int created = 0, skipped = 0, blocked = 0; decimal amount = 0;
+                    int created = 0, skipped = 0, blocked = 0; decimal amount = 0, feeTotal = 0;
+                    var fees = new[] { 0m, Math.Max(0, FinJson.D(d, "fee1")), Math.Max(0, FinJson.D(d, "fee2")), Math.Max(0, FinJson.D(d, "fee3")) };
                     var lk = await NumberingLock.Enter(tenantId + "|erp|crd|notice");
                     try
                     {
@@ -139,8 +140,8 @@ public partial class ModulesController
                             if (notices.Any(n => n.Ref == x.Code && (int)FinJson.D(FinJson.Obj(n.Data), "level") >= level)) { skipped++; continue; }
                             var code = await NextCode(tenantId, "crd", "notice", "DN");
                             var n2 = new ErpRecord { TenantId = tenantId, Module = "crd", Kind = "notice", Code = code, Company = rec.Company, Branch = rec.Branch, Status = "Open", Ref = x.Code, CreatedBy = Username, CreatedAt = now, UpdatedAt = now,
-                                Data = J(new() { ["customer"] = cust, ["invoice"] = x.Code, ["amount"] = Math.Round(open, 2), ["dueDate"] = due.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture), ["daysOverdue"] = late, ["level"] = level, ["run"] = rec.Code }) };
-                            _db.ErpRecords.Add(n2); notices.Add(n2); created++; amount += open;
+                                Data = J(new() { ["customer"] = cust, ["invoice"] = x.Code, ["amount"] = Math.Round(open, 2), ["dueDate"] = due.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture), ["daysOverdue"] = late, ["level"] = level, ["fee"] = fees[level], ["run"] = rec.Code }) };
+                            _db.ErpRecords.Add(n2); notices.Add(n2); created++; amount += open; feeTotal += fees[level];
                             if (autoBlock && level == 3)
                             {
                                 var lim = limits.FirstOrDefault(l => l.Status == "Active" && string.Equals(FinJson.S(FinJson.Obj(l.Data), "customer").Trim(), cust.Trim(), StringComparison.OrdinalIgnoreCase));
@@ -149,7 +150,8 @@ public partial class ModulesController
                         }
                     }
                     finally { lk.Dispose(); }
-                    rec.Status = "Done"; rec.Data = FinJson.WithValues(rec.Data, new() { ["ranAt"] = now, ["ranBy"] = Username, ["created"] = created, ["skipped"] = skipped, ["blocked"] = blocked, ["amount"] = Math.Round(amount, 2), ["asOf"] = asOf.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) });
+                    var feeJournal = feeTotal > 0 ? await DraftFeeJournal(tenantId, rec, R2(feeTotal)) : null;
+                    rec.Status = "Done"; rec.Data = FinJson.WithValues(rec.Data, new() { ["ranAt"] = now, ["ranBy"] = Username, ["created"] = created, ["skipped"] = skipped, ["blocked"] = blocked, ["amount"] = Math.Round(amount, 2), ["feeTotal"] = R2(feeTotal), ["feeJournal"] = feeJournal ?? "", ["asOf"] = asOf.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) });
                     return null;
                 }
             case ("notice", "send"):
@@ -261,6 +263,29 @@ public partial class ModulesController
             Data = System.Text.Json.JsonSerializer.Serialize(new { date = DateTime.UtcNow.ToString("yyyy-MM-dd"), memo = "Payment run " + run.Code + " (" + invs.Count + " invoices)", reference = run.Code, currency = "", rate = 1, lines }) };
         _db.FinRecords.Add(j);
         _db.FinAudits.Add(new FinAudit { TenantId = tenantId, Kind = "journal", RecordId = j.Id, Code = code, Action = "Created", UserName = Username, Summary = "Drafted from payment run " + run.Code });
+        return code;
+    }
+
+    /// <summary>Drafts the ledger entry for the fees charged by a dunning run (debit receivables, credit fee income). Finance reviews and posts it; nothing is drafted when the finance defaults have no receivables or fee/revenue account.</summary>
+    private async Task<string?> DraftFeeJournal(string tenantId, ErpRecord run, decimal total)
+    {
+        var def = await _db.FinRecords.AsNoTracking().FirstOrDefaultAsync(r => r.TenantId == tenantId && r.Kind == "setting" && r.Code == "defaults" && (r.Company == run.Company || r.Company == null || r.Company == ""));
+        if (def == null) return null;
+        var dd = FinJson.Obj(def.Data);
+        string ar = FinJson.S(dd, "arAccount"), inc = FinJson.S(dd, "feeAccount");
+        if (inc == "") inc = FinJson.S(dd, "revenueAccount");
+        if (ar == "" || inc == "") return null;
+        var code = "DUN-" + run.Code;
+        if (await _db.FinRecords.AnyAsync(r => r.TenantId == tenantId && r.Kind == "journal" && r.Code == code)) return code;
+        var lines = new List<object>
+        {
+            new { account = ar, debit = total, credit = 0m, memo = "Dunning fees " + run.Code },
+            new { account = inc, debit = 0m, credit = total, memo = "Dunning fee income " + run.Code }
+        };
+        var j = new FinRecord { TenantId = tenantId, Kind = "journal", Code = code, Company = run.Company, Status = "Draft", CreatedBy = Username,
+            Data = System.Text.Json.JsonSerializer.Serialize(new { date = DateTime.UtcNow.ToString("yyyy-MM-dd"), memo = "Dunning run " + run.Code, reference = run.Code, currency = "", rate = 1, lines }) };
+        _db.FinRecords.Add(j);
+        _db.FinAudits.Add(new FinAudit { TenantId = tenantId, Kind = "journal", RecordId = j.Id, Code = code, Action = "Created", UserName = Username, Summary = "Drafted from dunning run " + run.Code });
         return code;
     }
 }
