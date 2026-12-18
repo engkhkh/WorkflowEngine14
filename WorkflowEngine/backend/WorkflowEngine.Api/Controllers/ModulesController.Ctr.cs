@@ -96,7 +96,7 @@ public partial class ModulesController
         DateTime End(JsonElement d) => BizDate(FinJson.S(d, "endDate"), out var e) ? e.Date : DateTime.MaxValue;
         DateTime Due(JsonElement d) => BizDate(FinJson.S(d, "dueDate"), out var e) ? e.Date : DateTime.MaxValue;
         s.Kpis.AddRange(new[] { K("active", act.Count), K("value", R2(act.Sum(x => FinJson.D(x.d, "value"))), "m"),
-            K("expiring", act.Count(x => End(x.d) >= today.Date && End(x.d) <= today.Date.AddDays(60))), K("expired", act.Count(x => End(x.d) < today.Date)),
+            K("expiring", act.Count(x => End(x.d) >= today.Date && End(x.d) <= today.Date.AddDays(60))), K("expired", act.Count(x => End(x.d) < today.Date) + con.Count(x => x.r.Status == "Expired")),
             K("review", con.Count(x => x.r.Status == "InReview")), K("obligations", ob.Count), K("obligationsOverdue", ob.Count(x => Due(x.d) < today.Date)) });
         s.Lists.Add(S("byStatus", con.GroupBy(x => x.r.Status ?? "").Select(g => (g.Key, (decimal)g.Count()))));
         s.Lists.Add(S("byType", act.GroupBy(x => FinJson.S(x.d, "type")).Select(g => (g.Key == "" ? "Other" : g.Key, g.Sum(x => FinJson.D(x.d, "value"))))));
