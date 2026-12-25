@@ -5,6 +5,7 @@ import '../app_state.dart';
 import '../ui.dart';
 import 'calendar.dart';
 import 'custom.dart';
+import 'reports.dart';
 
 class MoreScreen extends StatelessWidget {
   const MoreScreen({super.key});
@@ -22,6 +23,8 @@ class MoreScreen extends StatelessWidget {
       if (Api.I.can('cal.view'))
         Card(child: ListTile(title: Text(st.t('more.calendar')), trailing: const Icon(Icons.chevron_right),
             onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const CalendarScreen())))),
+      Card(child: ListTile(title: Text(st.t('more.reports')), trailing: const Icon(Icons.chevron_right),
+          onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ReportsScreen())))),
       if (Api.I.can('cus.view'))
         Card(child: ListTile(title: Text(st.t('more.custom')), trailing: const Icon(Icons.chevron_right),
             onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const CustomModulesScreen())))),

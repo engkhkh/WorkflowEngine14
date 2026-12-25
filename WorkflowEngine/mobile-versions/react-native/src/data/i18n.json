@@ -474,7 +474,13 @@
   "biz.f.fee2": "Fee - level 2 (31-60 days)",
   "biz.f.fee3": "Fee - level 3 (over 60 days)",
   "biz.f.fee": "Dunning fee",
-  "biz.f.feeJournal": "Fee journal"
+  "biz.f.feeJournal": "Fee journal",
+  "more.reports": "Reports",
+  "rep.total": "Process instances",
+  "rep.byStatus": "By status",
+  "rep.byProcess": "By process",
+  "rep.bottleneck": "Where my tasks are waiting",
+  "rep.none": "No data"
  },
  "ar": {
   "app.name": "نظام سير العمل",
@@ -951,7 +957,13 @@
   "biz.f.fee2": "رسوم - المستوى 2 (31-60 يوم)",
   "biz.f.fee3": "رسوم - المستوى 3 (أكثر من 60 يوم)",
   "biz.f.fee": "رسوم المطالبة",
-  "biz.f.feeJournal": "قيد الرسوم"
+  "biz.f.feeJournal": "قيد الرسوم",
+  "more.reports": "التقارير",
+  "rep.total": "عمليات سير العمل",
+  "rep.byStatus": "حسب الحالة",
+  "rep.byProcess": "حسب العملية",
+  "rep.bottleneck": "أين تنتظر مهامي",
+  "rep.none": "لا توجد بيانات"
  },
  "fr": {
   "app.name": "Workflow ERP",
@@ -1428,7 +1440,13 @@
   "biz.f.fee2": "Frais - niveau 2 (31-60 j)",
   "biz.f.fee3": "Frais - niveau 3 (plus de 60 j)",
   "biz.f.fee": "Frais de relance",
-  "biz.f.feeJournal": "Écriture des frais"
+  "biz.f.feeJournal": "Écriture des frais",
+  "more.reports": "Rapports",
+  "rep.total": "Instances de processus",
+  "rep.byStatus": "Par statut",
+  "rep.byProcess": "Par processus",
+  "rep.bottleneck": "Où attendent mes tâches",
+  "rep.none": "Aucune donnée"
  },
  "es": {
   "app.name": "Workflow ERP",
@@ -1905,7 +1923,13 @@
   "biz.f.fee2": "Cargo - nivel 2 (31-60 días)",
   "biz.f.fee3": "Cargo - nivel 3 (más de 60 días)",
   "biz.f.fee": "Cargo de reclamación",
-  "biz.f.feeJournal": "Asiento de cargos"
+  "biz.f.feeJournal": "Asiento de cargos",
+  "more.reports": "Informes",
+  "rep.total": "Instancias de proceso",
+  "rep.byStatus": "Por estado",
+  "rep.byProcess": "Por proceso",
+  "rep.bottleneck": "Dónde esperan mis tareas",
+  "rep.none": "Sin datos"
  },
  "ur": {
   "app.name": "Workflow ERP",
@@ -2382,7 +2406,13 @@
   "biz.f.fee2": "فیس - لیول 2 (31-60 دن)",
   "biz.f.fee3": "فیس - لیول 3 (60 دن سے زیادہ)",
   "biz.f.fee": "یاد دہانی فیس",
-  "biz.f.feeJournal": "فیس جرنل"
+  "biz.f.feeJournal": "فیس جرنل",
+  "more.reports": "رپورٹس",
+  "rep.total": "پروسیس انسٹینس",
+  "rep.byStatus": "اسٹیٹس کے مطابق",
+  "rep.byProcess": "پروسیس کے مطابق",
+  "rep.bottleneck": "میرے ٹاسک کہاں رکے ہیں",
+  "rep.none": "کوئی ڈیٹا نہیں"
  },
  "de": {
   "app.name": "Workflow ERP",
@@ -2859,7 +2889,13 @@
   "biz.f.fee2": "Gebühr - Stufe 2 (31-60 Tage)",
   "biz.f.fee3": "Gebühr - Stufe 3 (über 60 Tage)",
   "biz.f.fee": "Mahngebühr",
-  "biz.f.feeJournal": "Gebührenbuchung"
+  "biz.f.feeJournal": "Gebührenbuchung",
+  "more.reports": "Berichte",
+  "rep.total": "Prozessinstanzen",
+  "rep.byStatus": "Nach Status",
+  "rep.byProcess": "Nach Prozess",
+  "rep.bottleneck": "Wo meine Aufgaben warten",
+  "rep.none": "Keine Daten"
  },
  "it": {
   "app.name": "Workflow ERP",
@@ -3336,6 +3372,12 @@
   "biz.f.fee2": "Spese - livello 2 (31-60 gg)",
   "biz.f.fee3": "Spese - livello 3 (oltre 60 gg)",
   "biz.f.fee": "Spese di sollecito",
-  "biz.f.feeJournal": "Registrazione spese"
+  "biz.f.feeJournal": "Registrazione spese",
+  "more.reports": "Report",
+  "rep.total": "Istanze di processo",
+  "rep.byStatus": "Per stato",
+  "rep.byProcess": "Per processo",
+  "rep.bottleneck": "Dove attendono le mie attività",
+  "rep.none": "Nessun dato"
  }
 }
