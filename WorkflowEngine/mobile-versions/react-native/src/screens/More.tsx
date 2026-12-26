@@ -18,6 +18,7 @@ export default function More({ navigation }: any) {
       {can('cal.view') || can('cus.view') ? (
         <Card>
           <Text style={{ color: colors.dim, marginBottom: 6 }}>{t('more.apps')}</Text>
+          <Btn title={t('more.reports')} kind="ghost" onPress={() => navigation.navigate('Reports')} />
           {can('cal.view') ? <Btn title={t('more.calendar')} kind="ghost" onPress={() => navigation.navigate('Calendar')} /> : null}
           {can('cus.view') ? <Btn title={t('more.custom')} kind="ghost" onPress={() => navigation.navigate('CustomModules')} /> : null}
         </Card>

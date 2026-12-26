@@ -179,10 +179,22 @@ class Api {
   Future<List<WfDefinition>> definitions() async => _list(await _call('GET', '/definitions')).map(WfDefinition.fromJson).toList();
   Future<void> startInstance(String defId, Map<String, dynamic> data) => _call('POST', '/instances/start', {'definitionId': defId, 'initialData': data});
 
-  Future<List<ErpRec>> records(String module, String kind) async => _list(await _call('GET', '/erp/$module/records/$kind?take=500')).map(ErpRec.fromJson).toList();
-  Future<void> createRecord(String module, String kind, Map<String, dynamic> body) => _call('POST', '/erp/$module/records/$kind', body);
-  Future<void> updateRecord(String module, String kind, String id, Map<String, dynamic> body) => _call('PUT', '/erp/$module/records/$kind/$id', body);
-  Future<void> deleteRecord(String module, String kind, String id) => _call('DELETE', '/erp/$module/records/$kind/$id');
+  // Finance, HR, point of sale and hospital have their own API roots; everything else is /erp/<module>. HR employees are a plain table, mapped to/from the record shape.
+  static const _roots = {'fin': '/finance', 'hr': '/hr', 'pos': '/pos', 'hos': '/hospital'};
+  String _rp(String m, String k) => (m == 'hr' && k == 'employee') ? '/hr/employees' : '${_roots[m] ?? '/erp/$m'}/records/$k';
+  bool _emp(String m, String k) => m == 'hr' && k == 'employee';
+  Map<String, dynamic> _empToRec(Map<String, dynamic> e) {
+    const skip = {'id', 'empNo', 'status', 'tenantId', 'createdAt', 'updatedAt'};
+    return {'id': e['id'], 'module': 'hr', 'kind': 'employee', 'code': e['empNo'], 'status': e['status'], 'data': {for (final x in e.entries) if (!skip.contains(x.key)) x.key: x.value}};
+  }
+  Map<String, dynamic> _empBody(Map<String, dynamic> b, [String? id]) => {...Map<String, dynamic>.from((b['data'] ?? {}) as Map), 'empNo': b['code'], 'status': b['status'], if (id != null) 'id': id};
+  Future<List<ErpRec>> records(String module, String kind) async {
+    final raw = _list(await _call('GET', '${_rp(module, kind)}${_emp(module, kind) ? '' : '?take=500'}'));
+    return raw.map((e) => ErpRec.fromJson(_emp(module, kind) ? _empToRec(e) : e)).toList();
+  }
+  Future<void> createRecord(String module, String kind, Map<String, dynamic> body) => _call('POST', _rp(module, kind), _emp(module, kind) ? _empBody(body) : body);
+  Future<void> updateRecord(String module, String kind, String id, Map<String, dynamic> body) => _call('PUT', '${_rp(module, kind)}/$id', _emp(module, kind) ? _empBody(body, id) : body);
+  Future<void> deleteRecord(String module, String kind, String id) => _call('DELETE', '${_rp(module, kind)}/$id');
   /// The shared ERP assistant (POST api/assistant/chat): answers from the live data this user may see.
   Future<ChatReply> chat(String message, String lang, List<Map<String, String>> history) async =>
       ChatReply.fromJson(Map<String, dynamic>.from(await _call('POST', '/assistant/chat', {'message': message, 'lang': lang, 'history': history}) as Map));

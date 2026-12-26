@@ -78,10 +78,19 @@ export const cancelInstance = (id: string) => call('POST', `/instances/${id}/can
 export const definitions = () => call<WfDefinition[]>('GET', '/definitions');
 export const startInstance = (definitionId: string, initialData: Record<string, any>) => call<WfInstance>('POST', '/instances/start', { definitionId, initialData });
 
-export const records = (module: string, kind: string) => call<ErpRec[]>('GET', `/erp/${module}/records/${kind}?take=500`);
-export const createRecord = (module: string, kind: string, r: Partial<ErpRec>) => call<ErpRec>('POST', `/erp/${module}/records/${kind}`, r);
-export const updateRecord = (module: string, kind: string, id: string, r: Partial<ErpRec>) => call<ErpRec>('PUT', `/erp/${module}/records/${kind}/${id}`, r);
-export const deleteRecord = (module: string, kind: string, id: string) => call<void>('DELETE', `/erp/${module}/records/${kind}/${id}`);
+// Finance, HR, point of sale and hospital have their own API roots; everything else is /erp/<module>. HR employees are a plain table, mapped to/from the record shape.
+const ROOTS: Record<string, string> = { fin: '/finance', hr: '/hr', pos: '/pos', hos: '/hospital' };
+const isEmp = (m: string, k: string) => m === 'hr' && k === 'employee';
+const rp = (m: string, k: string) => (isEmp(m, k) ? '/hr/employees' : `${ROOTS[m] ?? `/erp/${m}`}/records/${k}`);
+const empToRec = (e: any): ErpRec => { const { id, empNo, status, tenantId, createdAt, updatedAt, ...data } = e; return { id, module: 'hr', kind: 'employee', code: empNo, status, data } as ErpRec; };
+const empBody = (r: Partial<ErpRec>, id?: string) => ({ ...(r.data ?? {}), empNo: r.code, status: r.status, ...(id ? { id } : {}) });
+export const records = async (module: string, kind: string) => {
+  const rows = await call<any[]>('GET', isEmp(module, kind) ? rp(module, kind) : `${rp(module, kind)}?take=500`);
+  return (isEmp(module, kind) ? rows.map(empToRec) : rows) as ErpRec[];
+};
+export const createRecord = (module: string, kind: string, r: Partial<ErpRec>) => call<ErpRec>('POST', rp(module, kind), isEmp(module, kind) ? empBody(r) : r);
+export const updateRecord = (module: string, kind: string, id: string, r: Partial<ErpRec>) => call<ErpRec>('PUT', `${rp(module, kind)}/${id}`, isEmp(module, kind) ? empBody(r, id) : r);
+export const deleteRecord = (module: string, kind: string, id: string) => call<void>('DELETE', `${rp(module, kind)}/${id}`);
 export const approvalAct = (id: string, op: 'approve' | 'reject', note: string) => call('POST', `/erp/gov/approvals/${id}/${op}`, { note });
 
 export interface ChatAction { label: string; module: string; kind: string; id?: string | null; }

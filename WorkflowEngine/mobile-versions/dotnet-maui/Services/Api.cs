@@ -98,10 +98,32 @@ public sealed class Api
     public Task<List<WfDefinition>> Definitions() => List<WfDefinition>("/definitions");
     public Task StartInstance(string defId, Dictionary<string, object> data) => Call(HttpMethod.Post, "/instances/start", new { definitionId = defId, initialData = data });
 
-    public Task<List<ErpRec>> Records(string module, string kind) => List<ErpRec>($"/erp/{module}/records/{kind}?take=500");
-    public Task CreateRecord(string module, string kind, JsonObject body) => Call(HttpMethod.Post, $"/erp/{module}/records/{kind}", body);
-    public Task UpdateRecord(string module, string kind, string id, JsonObject body) => Call(HttpMethod.Put, $"/erp/{module}/records/{kind}/{id}", body);
-    public Task DeleteRecord(string module, string kind, string id) => Call(HttpMethod.Delete, $"/erp/{module}/records/{kind}/{id}");
+    // Finance, HR, point of sale and hospital have their own API roots; everything else is /erp/<module>. HR employees are a plain table, mapped to/from the record shape.
+    private static readonly Dictionary<string, string> Roots = new() { ["fin"] = "/finance", ["hr"] = "/hr", ["pos"] = "/pos", ["hos"] = "/hospital" };
+    private static bool IsEmp(string m, string k) => m == "hr" && k == "employee";
+    private static string Rp(string m, string k) => IsEmp(m, k) ? "/hr/employees" : $"{(Roots.TryGetValue(m, out var r) ? r : "/erp/" + m)}/records/{k}";
+    private static JsonObject EmpBody(JsonObject b, string? id = null)
+    {
+        var o = b["data"] is JsonObject d ? (JsonObject)JsonNode.Parse(d.ToJsonString())! : new JsonObject();
+        o["empNo"] = b["code"]?.DeepClone(); o["status"] = b["status"]?.DeepClone();
+        if (id != null) o["id"] = id;
+        return o;
+    }
+    public async Task<List<ErpRec>> Records(string module, string kind)
+    {
+        if (!IsEmp(module, kind)) return await List<ErpRec>($"{Rp(module, kind)}?take=500");
+        var skip = new HashSet<string> { "id", "empNo", "status", "tenantId", "createdAt", "updatedAt" };
+        var rows = (await Call(HttpMethod.Get, Rp(module, kind))) as JsonArray ?? new JsonArray();
+        return rows.Select(x => x!.AsObject()).Select(e =>
+        {
+            var data = new JsonObject();
+            foreach (var kv in e) if (!skip.Contains(kv.Key)) data[kv.Key] = kv.Value?.DeepClone();
+            return new ErpRec { Id = e["id"]?.ToString() ?? "", Module = "hr", Kind = "employee", Code = e["empNo"]?.ToString(), Status = e["status"]?.ToString(), Data = data };
+        }).ToList();
+    }
+    public Task CreateRecord(string module, string kind, JsonObject body) => Call(HttpMethod.Post, Rp(module, kind), IsEmp(module, kind) ? EmpBody(body) : body);
+    public Task UpdateRecord(string module, string kind, string id, JsonObject body) => Call(HttpMethod.Put, $"{Rp(module, kind)}/{id}", IsEmp(module, kind) ? EmpBody(body, id) : body);
+    public Task DeleteRecord(string module, string kind, string id) => Call(HttpMethod.Delete, $"{Rp(module, kind)}/{id}");
     /// <summary>The shared ERP assistant (POST api/assistant/chat): answers from the live data this user may see.</summary>
     public async Task<ChatReply> Chat(string message, string lang, List<ChatTurn> history)
         => (await Call(HttpMethod.Post, "/assistant/chat", new { message, lang, history }))?.Deserialize<ChatReply>(Json) ?? new ChatReply();
