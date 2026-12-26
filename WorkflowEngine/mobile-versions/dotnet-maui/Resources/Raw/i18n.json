@@ -497,7 +497,16 @@
   "pr.isha": "Isha",
   "pr.method": "Method",
   "pr.remind": "Remind me at prayer times",
-  "pr.time": "It's time for"
+  "pr.time": "It's time for",
+  "more.quran": "Quran (Mushaf)",
+  "qr.page": "Page",
+  "qr.surah": "Surah",
+  "qr.juz": "Juz",
+  "qr.bookmark": "Bookmark",
+  "qr.goBookmark": "Go to bookmark",
+  "qr.next": "Next",
+  "qr.prev": "Previous",
+  "qr.offline": "Pages are loaded online - check your connection"
  },
  "ar": {
   "app.name": "نظام سير العمل",
@@ -997,7 +1006,16 @@
   "pr.isha": "العشاء",
   "pr.method": "الطريقة",
   "pr.remind": "ذكّرني بأوقات الصلاة",
-  "pr.time": "حان وقت"
+  "pr.time": "حان وقت",
+  "more.quran": "المصحف الشريف",
+  "qr.page": "الصفحة",
+  "qr.surah": "السورة",
+  "qr.juz": "الجزء",
+  "qr.bookmark": "علامة",
+  "qr.goBookmark": "الذهاب للعلامة",
+  "qr.next": "التالي",
+  "qr.prev": "السابق",
+  "qr.offline": "تُحمَّل الصفحات عبر الإنترنت - تحقق من الاتصال"
  },
  "fr": {
   "app.name": "Workflow ERP",
@@ -1497,7 +1515,16 @@
   "pr.isha": "Isha",
   "pr.method": "Méthode",
   "pr.remind": "Me rappeler aux heures de prière",
-  "pr.time": "C'est l'heure de"
+  "pr.time": "C'est l'heure de",
+  "more.quran": "Coran (Mushaf)",
+  "qr.page": "Page",
+  "qr.surah": "Sourate",
+  "qr.juz": "Juz",
+  "qr.bookmark": "Marque-page",
+  "qr.goBookmark": "Aller au marque-page",
+  "qr.next": "Suivant",
+  "qr.prev": "Précédent",
+  "qr.offline": "Les pages se chargent en ligne - vérifiez la connexion"
  },
  "es": {
   "app.name": "Workflow ERP",
@@ -1997,7 +2024,16 @@
   "pr.isha": "Isha",
   "pr.method": "Método",
   "pr.remind": "Recordarme en las horas de oración",
-  "pr.time": "Es hora de"
+  "pr.time": "Es hora de",
+  "more.quran": "Corán (Mushaf)",
+  "qr.page": "Página",
+  "qr.surah": "Sura",
+  "qr.juz": "Yuz",
+  "qr.bookmark": "Marcador",
+  "qr.goBookmark": "Ir al marcador",
+  "qr.next": "Siguiente",
+  "qr.prev": "Anterior",
+  "qr.offline": "Las páginas se cargan en línea - revise la conexión"
  },
  "ur": {
   "app.name": "Workflow ERP",
@@ -2497,7 +2533,16 @@
   "pr.isha": "عشاء",
   "pr.method": "طریقہ",
   "pr.remind": "نماز کے اوقات پر یاد دلائیں",
-  "pr.time": "وقت ہو گیا ہے"
+  "pr.time": "وقت ہو گیا ہے",
+  "more.quran": "قرآن (مصحف)",
+  "qr.page": "صفحہ",
+  "qr.surah": "سورہ",
+  "qr.juz": "پارہ",
+  "qr.bookmark": "بک مارک",
+  "qr.goBookmark": "بک مارک پر جائیں",
+  "qr.next": "اگلا",
+  "qr.prev": "پچھلا",
+  "qr.offline": "صفحات آن لائن لوڈ ہوتے ہیں - کنکشن چیک کریں"
  },
  "de": {
   "app.name": "Workflow ERP",
@@ -2997,7 +3042,16 @@
   "pr.isha": "Ischa",
   "pr.method": "Methode",
   "pr.remind": "Zu den Gebetszeiten erinnern",
-  "pr.time": "Es ist Zeit für"
+  "pr.time": "Es ist Zeit für",
+  "more.quran": "Koran (Mushaf)",
+  "qr.page": "Seite",
+  "qr.surah": "Sure",
+  "qr.juz": "Dschuz",
+  "qr.bookmark": "Lesezeichen",
+  "qr.goBookmark": "Zum Lesezeichen",
+  "qr.next": "Weiter",
+  "qr.prev": "Zurück",
+  "qr.offline": "Seiten werden online geladen - Verbindung prüfen"
  },
  "it": {
   "app.name": "Workflow ERP",
@@ -3497,6 +3551,15 @@
   "pr.isha": "Isha",
   "pr.method": "Metodo",
   "pr.remind": "Ricordami agli orari di preghiera",
-  "pr.time": "È l'ora di"
+  "pr.time": "È l'ora di",
+  "more.quran": "Corano (Mushaf)",
+  "qr.page": "Pagina",
+  "qr.surah": "Sura",
+  "qr.juz": "Juz",
+  "qr.bookmark": "Segnalibro",
+  "qr.goBookmark": "Vai al segnalibro",
+  "qr.next": "Avanti",
+  "qr.prev": "Indietro",
+  "qr.offline": "Le pagine si caricano online - controlla la connessione"
  }
 }

@@ -17,6 +17,7 @@ public class MorePage : ListPage
             Children = { Ui.Text(Loc.T("more.signedInAs"), 12, false, Ui.Dim), Ui.Text(s?.DisplayName ?? "", 17, true), Ui.Text($"{s?.Username} · {s?.Role}", 13, false, Ui.Dim) }
         }));
         if (!string.IsNullOrEmpty(s?.TenantName)) Body.Children.Add(Ui.Card(Ui.Text($"{Loc.T("more.workspace")}: {s!.TenantName}")));
+        Body.Children.Add(Ui.Btn(Loc.T("more.quran"), () => _ = Navigation.PushAsync(new QuranPage()), ghost: true));
         Body.Children.Add(Ui.Btn(Loc.T("more.prayer"), () => _ = Navigation.PushAsync(new PrayerPage()), ghost: true));
         Body.Children.Add(Ui.Btn(Loc.T("more.reports"), () => _ = Navigation.PushAsync(new ReportsPage()), ghost: true));
         if (Api.I.Can("cal.view")) Body.Children.Add(Ui.Btn(Loc.T("more.calendar"), () => _ = Navigation.PushAsync(new CalendarPage()), ghost: true));

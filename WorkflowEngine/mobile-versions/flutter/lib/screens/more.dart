@@ -7,6 +7,7 @@ import 'calendar.dart';
 import 'custom.dart';
 import 'reports.dart';
 import 'prayer_screen.dart';
+import 'quran_screen.dart';
 
 class MoreScreen extends StatelessWidget {
   const MoreScreen({super.key});
@@ -24,6 +25,8 @@ class MoreScreen extends StatelessWidget {
       if (Api.I.can('cal.view'))
         Card(child: ListTile(title: Text(st.t('more.calendar')), trailing: const Icon(Icons.chevron_right),
             onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const CalendarScreen())))),
+      Card(child: ListTile(title: Text(st.t('more.quran')), trailing: const Icon(Icons.chevron_right),
+          onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const QuranScreen())))),
       Card(child: ListTile(title: Text(st.t('more.prayer')), trailing: const Icon(Icons.chevron_right),
           onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const PrayerScreen())))),
       Card(child: ListTile(title: Text(st.t('more.reports')), trailing: const Icon(Icons.chevron_right),
