@@ -99,6 +99,7 @@ class Api {
       final p = await SharedPreferences.getInstance();
       if (s == null) {
         await p.remove(_key);
+        for (final k in p.getKeys().where((k) => k.startsWith(_cachePrefix)).toList()) { await p.remove(k); }
       } else {
         await p.setString(_key, jsonEncode(s.toJson()));
       }
@@ -131,9 +132,33 @@ class Api {
     } catch (_) {/* keep cached privileges */}
   }
 
+  // Offline reading: every successful GET is kept on the device, and when the network is unreachable the last copy is served instead (cleared on sign-out).
+  static const _cachePrefix = 'oc:';
+  /// True when the last read was answered from the offline copy.
+  bool servedFromCache = false;
+
   Future<dynamic> _call(String method, String path, [Object? body]) async {
     final s = session;
     if (s == null) throw ApiException('not signed in', unauthorized: true);
+    if (method != 'GET') return _send(method, path, body);
+    final key = '$_cachePrefix${s.username}@${s.server}$path';
+    try {
+      final r = await _send(method, path, body);
+      servedFromCache = false;
+      try { (await SharedPreferences.getInstance()).setString(key, jsonEncode(r)); } catch (_) {}
+      return r;
+    } on ApiException {
+      rethrow;
+    } catch (_) {
+      final cached = (await SharedPreferences.getInstance()).getString(key);
+      if (cached == null) rethrow;
+      servedFromCache = true;
+      return jsonDecode(cached);
+    }
+  }
+
+  Future<dynamic> _send(String method, String path, [Object? body]) async {
+    final s = session!;
     final uri = Uri.parse('${_base(s.server)}$path');
     final headers = {'Content-Type': 'application/json', 'Authorization': 'Bearer ${s.token}'};
     final enc = body == null ? null : jsonEncode(body);

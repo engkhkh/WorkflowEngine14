@@ -28,6 +28,7 @@ public sealed class Api
     private void Save(Session? s)
     {
         Session = s;
+        if (s == null) ClearOfflineCache();
         try { if (s == null) Preferences.Default.Remove(Key); else Preferences.Default.Set(Key, JsonSerializer.Serialize(s)); } catch { /* storage is optional */ }
     }
 
@@ -69,7 +70,38 @@ public sealed class Api
         catch { /* keep cached privileges */ }
     }
 
+    // Offline reading: every successful GET is kept on the device, and when the network is unreachable the last copy is served instead (cleared on sign-out).
+    private static string CacheDir => Path.Combine(FileSystem.AppDataDirectory, "offline");
+    /// <summary>True when the last read was answered from the offline copy.</summary>
+    public bool ServedFromCache { get; private set; }
+    private static void ClearOfflineCache() { try { if (Directory.Exists(CacheDir)) Directory.Delete(CacheDir, true); } catch { /* storage is optional */ } }
+    private string CacheFile(Session s, string path)
+    {
+        var h = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(Encoding.UTF8.GetBytes($"{s.Username}@{s.Server}{path}")));
+        return Path.Combine(CacheDir, h + ".json");
+    }
+
     private async Task<JsonNode?> Call(HttpMethod method, string path, object? body = null)
+    {
+        var s = Session ?? throw new ApiException("not signed in");
+        if (method != HttpMethod.Get) return await Send(method, path, body);
+        var file = CacheFile(s, path);
+        try
+        {
+            var r = await Send(method, path, body);
+            ServedFromCache = false;
+            try { Directory.CreateDirectory(CacheDir); await File.WriteAllTextAsync(file, r?.ToJsonString() ?? "null"); } catch { /* storage is optional */ }
+            return r;
+        }
+        catch (ApiException) { throw; }
+        catch (Exception) when (File.Exists(file))
+        {
+            ServedFromCache = true;
+            return JsonNode.Parse(await File.ReadAllTextAsync(file));
+        }
+    }
+
+    private async Task<JsonNode?> Send(HttpMethod method, string path, object? body)
     {
         var s = Session ?? throw new ApiException("not signed in");
         var req = new HttpRequestMessage(method, BaseUrl(s.Server) + path);

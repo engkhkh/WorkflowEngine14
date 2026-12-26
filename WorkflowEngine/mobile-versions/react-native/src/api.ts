@@ -26,23 +26,46 @@ async function saveSession(s: Session | null) {
   try { if (s) await AsyncStorage.setItem(KEY, JSON.stringify(s)); else await AsyncStorage.removeItem(KEY); } catch { /* storage is optional */ }
 }
 export const can = (p: string) => !!session && session.permissions.includes(p);
-export const signOut = () => saveSession(null);
+export const signOut = async () => { await saveSession(null); try { const ks = (await AsyncStorage.getAllKeys()).filter(k => k.startsWith('oc:')); if (ks.length) await AsyncStorage.multiRemove(ks); } catch { /* storage is optional */ } };
 
 function base(server: string) { return server.replace(/\/+$/, '').replace(/\/api$/, '') + '/api'; }
 
+// Offline reading: every successful GET is kept on the device, and when the network is unreachable the last copy is served instead (cleared on sign-out).
+const CACHE = 'oc:';
+export let servedFromCache = false;
 async function call<T>(method: string, path: string, body?: unknown): Promise<T> {
+  if (!session) throw new Error('not signed in');
+  if (method !== 'GET') return send<T>(method, path, body);
+  const key = `${CACHE}${session.username}@${session.server}${path}`;
+  try {
+    const r = await send<T>(method, path, body);
+    servedFromCache = false;
+    AsyncStorage.setItem(key, JSON.stringify(r ?? null)).catch(() => {});
+    return r;
+  } catch (e: any) {
+    if (e instanceof ApiError) throw e;
+    const cached = await AsyncStorage.getItem(key);
+    if (cached == null) throw e;
+    servedFromCache = true;
+    return JSON.parse(cached) as T;
+  }
+}
+
+class ApiError extends Error {}
+
+async function send<T>(method: string, path: string, body?: unknown): Promise<T> {
   if (!session) throw new Error('not signed in');
   const res = await fetch(base(session.server) + path, {
     method,
     headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + session.token },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
-  if (res.status === 401) { await signOut(); throw new Error('401'); }
+  if (res.status === 401) { await signOut(); throw new ApiError('401'); }
   const text = await res.text();
   if (!res.ok) {
     let msg = text;
     try { const j = JSON.parse(text); msg = j.message ?? j.error ?? j.title ?? text; } catch { /* plain text */ }
-    throw new Error(msg || String(res.status));
+    throw new ApiError(msg || String(res.status));
   }
   return (text ? JSON.parse(text) : undefined) as T;
 }
