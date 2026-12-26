@@ -15,6 +15,7 @@ import More from './src/screens/More';
 import Chat from './src/screens/Chat';
 import Calendar, { CalendarForm } from './src/screens/Calendar';
 import Reports from './src/screens/Reports';
+import Prayer from './src/screens/Prayer';
 import { CustomForm, CustomList, CustomModules } from './src/screens/Custom';
 import { ErpForm, ErpKinds, ErpList, ErpModules } from './src/screens/Erp';
 
@@ -57,6 +58,7 @@ function Root() {
         <RootStack.Navigator>
           <RootStack.Screen name="Tabs" component={Tabs} options={{ headerShown: false }} />
           <RootStack.Screen name="Reports" component={Reports} />
+          <RootStack.Screen name="Prayer" component={Prayer} />
           <RootStack.Screen name="Calendar" component={Calendar} />
           <RootStack.Screen name="CalendarForm" component={CalendarForm} />
           <RootStack.Screen name="CustomModules" component={CustomModules} />
