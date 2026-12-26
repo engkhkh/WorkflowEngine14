@@ -32,7 +32,9 @@ function base(server: string) { return server.replace(/\/+$/, '').replace(/\/api
 
 // Offline reading: every successful GET is kept on the device, and when the network is unreachable the last copy is served instead (cleared on sign-out).
 const CACHE = 'oc:';
-export let servedFromCache = false;
+let servedFromCache = false;
+/** True when the last read was answered from the offline copy. */
+export const isOffline = () => servedFromCache;
 async function call<T>(method: string, path: string, body?: unknown): Promise<T> {
   if (!session) throw new Error('not signed in');
   if (method !== 'GET') return send<T>(method, path, body);

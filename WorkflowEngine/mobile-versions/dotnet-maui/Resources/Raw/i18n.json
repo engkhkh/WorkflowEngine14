@@ -506,7 +506,8 @@
   "qr.goBookmark": "Go to bookmark",
   "qr.next": "Next",
   "qr.prev": "Previous",
-  "qr.offline": "Pages are loaded online - check your connection"
+  "qr.offline": "Pages are loaded online - check your connection",
+  "offline.banner": "Offline - showing the last saved data"
  },
  "ar": {
   "app.name": "نظام سير العمل",
@@ -1015,7 +1016,8 @@
   "qr.goBookmark": "الذهاب للعلامة",
   "qr.next": "التالي",
   "qr.prev": "السابق",
-  "qr.offline": "تُحمَّل الصفحات عبر الإنترنت - تحقق من الاتصال"
+  "qr.offline": "تُحمَّل الصفحات عبر الإنترنت - تحقق من الاتصال",
+  "offline.banner": "غير متصل - تُعرض آخر بيانات محفوظة"
  },
  "fr": {
   "app.name": "Workflow ERP",
@@ -1524,7 +1526,8 @@
   "qr.goBookmark": "Aller au marque-page",
   "qr.next": "Suivant",
   "qr.prev": "Précédent",
-  "qr.offline": "Les pages se chargent en ligne - vérifiez la connexion"
+  "qr.offline": "Les pages se chargent en ligne - vérifiez la connexion",
+  "offline.banner": "Hors ligne - dernières données enregistrées"
  },
  "es": {
   "app.name": "Workflow ERP",
@@ -2033,7 +2036,8 @@
   "qr.goBookmark": "Ir al marcador",
   "qr.next": "Siguiente",
   "qr.prev": "Anterior",
-  "qr.offline": "Las páginas se cargan en línea - revise la conexión"
+  "qr.offline": "Las páginas se cargan en línea - revise la conexión",
+  "offline.banner": "Sin conexión - se muestran los últimos datos guardados"
  },
  "ur": {
   "app.name": "Workflow ERP",
@@ -2542,7 +2546,8 @@
   "qr.goBookmark": "بک مارک پر جائیں",
   "qr.next": "اگلا",
   "qr.prev": "پچھلا",
-  "qr.offline": "صفحات آن لائن لوڈ ہوتے ہیں - کنکشن چیک کریں"
+  "qr.offline": "صفحات آن لائن لوڈ ہوتے ہیں - کنکشن چیک کریں",
+  "offline.banner": "آف لائن - آخری محفوظ ڈیٹا دکھایا جا رہا ہے"
  },
  "de": {
   "app.name": "Workflow ERP",
@@ -3051,7 +3056,8 @@
   "qr.goBookmark": "Zum Lesezeichen",
   "qr.next": "Weiter",
   "qr.prev": "Zurück",
-  "qr.offline": "Seiten werden online geladen - Verbindung prüfen"
+  "qr.offline": "Seiten werden online geladen - Verbindung prüfen",
+  "offline.banner": "Offline - zuletzt gespeicherte Daten"
  },
  "it": {
   "app.name": "Workflow ERP",
@@ -3560,6 +3566,7 @@
   "qr.goBookmark": "Vai al segnalibro",
   "qr.next": "Avanti",
   "qr.prev": "Indietro",
-  "qr.offline": "Le pagine si caricano online - controlla la connessione"
+  "qr.offline": "Le pagine si caricano online - controlla la connessione",
+  "offline.banner": "Offline - ultimi dati salvati"
  }
 }

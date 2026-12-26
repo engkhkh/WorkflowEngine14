@@ -15,6 +15,7 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   int tasks = 0, appr = 0, docs = 0;
   bool busy = false;
+  bool offline = false;
 
   @override
   void initState() {
@@ -34,6 +35,7 @@ class _HomeScreenState extends State<HomeScreen> {
       appr = ap.where((a) => a.status == 'Pending' && a.data['canAct'] == true).length;
       docs = dc.length;
       busy = false;
+      offline = api.servedFromCache;
     });
   }
 
@@ -51,6 +53,7 @@ class _HomeScreenState extends State<HomeScreen> {
         Text(st.t('home.hello', {'name': st.session?.displayName ?? ''}), style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700)),
         const SizedBox(height: 8),
         if (busy) const LinearProgressIndicator(),
+        if (offline) Card(color: const Color(0xFFFEF3C7), child: Padding(padding: const EdgeInsets.all(12), child: Text(st.t('offline.banner'), style: const TextStyle(color: Color(0xFFB45309), fontWeight: FontWeight.w600)))),
         _stat(tasks, st.t('home.pendingTasks'), 1),
         _stat(appr, st.t('home.pendingApprovals'), 1),
         _stat(docs, st.t('home.myDocs'), 2),
