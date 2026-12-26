@@ -3,7 +3,6 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../app_state.dart';
 import '../prayer.dart';
-import '../ui.dart';
 
 /// Mushaf page viewer: page images are loaded online (same source as the desktop apps); the last page and a bookmark are remembered.
 class QuranScreen extends StatefulWidget {
