@@ -18,6 +18,35 @@ if cleartext and "usesCleartextTraffic" not in t:
     t = t.replace("<application", '<application android:usesCleartextTraffic="true"', 1)
 open(mf, "w", encoding="utf-8").write(t)
 
+# ---- local notifications (prayer reminders): permission, boot/alarm receivers, core-library desugaring
+t = open(mf, encoding="utf-8").read()
+if "POST_NOTIFICATIONS" not in t:
+    t = t.replace("<application", '<uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>\n    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>\n    <uses-permission android:name="android.permission.VIBRATE"/>\n    <application', 1)
+if "ScheduledNotificationReceiver" not in t:
+    t = t.replace("</application>", """<receiver android:exported="false" android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver"/>
+        <receiver android:exported="false" android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationBootReceiver">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED"/>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>
+                <action android:name="android.intent.action.QUICKBOOT_POWERON"/>
+                <action android:name="com.htc.intent.action.QUICKBOOT_POWERON"/>
+            </intent-filter>
+        </receiver>
+    </application>""", 1)
+open(mf, "w", encoding="utf-8").write(t)
+for gf in ("android/app/build.gradle.kts", "android/app/build.gradle"):
+    gp = os.path.join(root, gf)
+    if not os.path.exists(gp): continue
+    s = open(gp, encoding="utf-8").read()
+    if "coreLibraryDesugaring" in s: continue
+    if gf.endswith(".kts"):
+        s = re.sub(r"compileOptions\s*\{", "compileOptions {\n        isCoreLibraryDesugaringEnabled = true", s, count=1)
+        s += '\ndependencies {\n    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.0.4")\n}\n'
+    else:
+        s = re.sub(r"compileOptions\s*\{", "compileOptions {\n        coreLibraryDesugaringEnabled true", s, count=1)
+        s += "\ndependencies {\n    coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.0.4'\n}\n"
+    open(gp, "w", encoding="utf-8").write(s)
+
 # ---- release signing
 if signed:
     kts = os.path.join(root, "android/app/build.gradle.kts")

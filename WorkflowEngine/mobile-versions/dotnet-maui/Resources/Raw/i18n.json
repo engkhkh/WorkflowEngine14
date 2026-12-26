@@ -495,7 +495,9 @@
   "pr.asr": "Asr",
   "pr.maghrib": "Maghrib",
   "pr.isha": "Isha",
-  "pr.method": "Method"
+  "pr.method": "Method",
+  "pr.remind": "Remind me at prayer times",
+  "pr.time": "It's time for"
  },
  "ar": {
   "app.name": "نظام سير العمل",
@@ -993,7 +995,9 @@
   "pr.asr": "العصر",
   "pr.maghrib": "المغرب",
   "pr.isha": "العشاء",
-  "pr.method": "الطريقة"
+  "pr.method": "الطريقة",
+  "pr.remind": "ذكّرني بأوقات الصلاة",
+  "pr.time": "حان وقت"
  },
  "fr": {
   "app.name": "Workflow ERP",
@@ -1491,7 +1495,9 @@
   "pr.asr": "Asr",
   "pr.maghrib": "Maghrib",
   "pr.isha": "Isha",
-  "pr.method": "Méthode"
+  "pr.method": "Méthode",
+  "pr.remind": "Me rappeler aux heures de prière",
+  "pr.time": "C'est l'heure de"
  },
  "es": {
   "app.name": "Workflow ERP",
@@ -1989,7 +1995,9 @@
   "pr.asr": "Asr",
   "pr.maghrib": "Maghrib",
   "pr.isha": "Isha",
-  "pr.method": "Método"
+  "pr.method": "Método",
+  "pr.remind": "Recordarme en las horas de oración",
+  "pr.time": "Es hora de"
  },
  "ur": {
   "app.name": "Workflow ERP",
@@ -2487,7 +2495,9 @@
   "pr.asr": "عصر",
   "pr.maghrib": "مغرب",
   "pr.isha": "عشاء",
-  "pr.method": "طریقہ"
+  "pr.method": "طریقہ",
+  "pr.remind": "نماز کے اوقات پر یاد دلائیں",
+  "pr.time": "وقت ہو گیا ہے"
  },
  "de": {
   "app.name": "Workflow ERP",
@@ -2985,7 +2995,9 @@
   "pr.asr": "Asr",
   "pr.maghrib": "Maghrib",
   "pr.isha": "Ischa",
-  "pr.method": "Methode"
+  "pr.method": "Methode",
+  "pr.remind": "Zu den Gebetszeiten erinnern",
+  "pr.time": "Es ist Zeit für"
  },
  "it": {
   "app.name": "Workflow ERP",
@@ -3483,6 +3495,8 @@
   "pr.asr": "Asr",
   "pr.maghrib": "Maghrib",
   "pr.isha": "Isha",
-  "pr.method": "Metodo"
+  "pr.method": "Metodo",
+  "pr.remind": "Ricordami agli orari di preghiera",
+  "pr.time": "È l'ora di"
  }
 }

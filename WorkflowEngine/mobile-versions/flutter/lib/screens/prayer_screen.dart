@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../app_state.dart';
 import '../prayer.dart';
+import '../prayer_notify.dart';
 import '../ui.dart';
 
 /// Today's prayer times for a chosen city (same algorithm as the portal), the next prayer and the Qibla bearing.
@@ -19,6 +20,7 @@ class _PrayerScreenState extends State<PrayerScreen> {
   int ci = 2;
   int now = DateTime.now().millisecondsSinceEpoch;
   Timer? timer;
+  bool remind = false;
 
   @override
   void initState() {
@@ -38,6 +40,7 @@ class _PrayerScreenState extends State<PrayerScreen> {
     final prefs = await SharedPreferences.getInstance();
     final saved = prefs.getString('prayer.cc');
     final idx = prefs.getInt('prayer.ci');
+    remind = prefs.getBool('prayer.remind') ?? false;
     if (!mounted) return;
     setState(() {
       spec = s;
@@ -46,6 +49,7 @@ class _PrayerScreenState extends State<PrayerScreen> {
         ci = (idx ?? 0).clamp(0, (s.cities[saved] as List).length - 1);
       }
     });
+    if (remind) await _sync();
   }
 
   Future<void> _pick(String c, int i) async {
@@ -53,6 +57,26 @@ class _PrayerScreenState extends State<PrayerScreen> {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString('prayer.cc', c);
     await prefs.setInt('prayer.ci', i);
+    await _sync();
+  }
+
+  /// (Re)schedules the reminders for the selected city, or clears them when switched off.
+  Future<void> _sync() async {
+    final s = spec;
+    if (s == null) return;
+    if (!remind) { await PrayerNotify.cancel(); return; }
+    final list = s.cities[cc] as List;
+    final city = list[ci.clamp(0, list.length - 1)] as List;
+    final st = context.read<AppState>();
+    await PrayerNotify.schedule(s, (city[1] as num).toDouble(), (city[2] as num).toDouble(), city[3] as String, s.defaultMethod(cc), s.defaultHanafi(cc), (p) => st.t('pr.$p'), st.t('pr.time'));
+  }
+
+  Future<void> _toggle(bool on) async {
+    if (on && !await PrayerNotify.allow()) return;
+    setState(() => remind = on);
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool('prayer.remind', on);
+    await _sync();
   }
 
   String _two(int n) => n.toString().padLeft(2, '0');
@@ -95,6 +119,7 @@ class _PrayerScreenState extends State<PrayerScreen> {
               Text(fmt(day.at[p]), style: const TextStyle(fontWeight: FontWeight.w700)),
             ])),
         ]))),
+        Card(child: SwitchListTile(title: Text(st.t('pr.remind')), value: remind, onChanged: _toggle)),
         Card(child: Padding(padding: const EdgeInsets.all(14), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(st.t('pr.qibla'), style: const TextStyle(color: kDim)),
           Text('${bearing.round()}° ${st.t('pr.fromNorth')}', style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700)),
