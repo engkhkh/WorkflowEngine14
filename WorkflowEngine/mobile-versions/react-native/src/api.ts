@@ -78,6 +78,39 @@ export const cancelInstance = (id: string) => call('POST', `/instances/${id}/can
 export const definitions = () => call<WfDefinition[]>('GET', '/definitions');
 export const startInstance = (definitionId: string, initialData: Record<string, any>) => call<WfInstance>('POST', '/instances/start', { definitionId, initialData });
 
+// Setup & administration (users, roles, companies, branches): the portal's Setup screens shown as record lists.
+const ADM: Record<string, string> = { user: '/users/admin', role: '/admin/rbac/roles', company: '/org/companies', branch: '/org/branches' };
+const admRec = (kind: string, x: any): ErpRec => {
+  if (kind === 'user') {
+    const data: Record<string, any> = {};
+    ['displayName', 'email', 'role'].forEach(k => { if (k in x) data[k] = x[k]; });
+    if (x.branches?.length) data.branches = x.branches;
+    if (x.permissions != null) data.permissions = x.permissions;
+    data.newPassword = '';
+    return { id: x.id, module: 'adm', kind, code: x.username, status: x.isActive === false ? 'Inactive' : 'Active', data };
+  }
+  if (kind === 'role') return { id: x.role, module: 'adm', kind, code: x.role, status: x.isSystem ? 'System' : 'Custom', data: { name: x.name ?? '', users: x.users ?? 0, permissions: x.permissions ?? [] } };
+  const { code, ...data } = x;
+  return { id: code, module: 'adm', kind, code, status: 'Active', data };
+};
+const admRecords = async (kind: string): Promise<ErpRec[]> => {
+  if (kind === 'user') return (await call<any[]>('GET', '/users/admin')).map(x => admRec(kind, x));
+  if (kind === 'role') return ((await call<any>('GET', '/admin/rbac')).roles ?? []).map((x: any) => admRec(kind, x));
+  const snap = await call<any>('GET', '/org');
+  return (snap[kind === 'company' ? 'companies' : 'branches'] ?? []).map((x: any) => admRec(kind, x));
+};
+const admWrite = async (method: 'POST' | 'PUT', kind: string, rid: string | undefined, r: Partial<ErpRec>): Promise<ErpRec> => {
+  const d = r.data ?? {}; const code = r.code ?? rid;
+  if (kind === 'user') {
+    const req: any = { displayName: d.displayName ?? '', email: d.email ?? '', role: d.role ?? 'employee', isActive: r.status !== 'Inactive', permissions: d.permissions, branches: d.branches };
+    if (method === 'POST') await call('POST', '/users/admin', { ...req, username: code, password: d.password ?? d.newPassword ?? '' });
+    else { await call('PUT', `/users/admin/${rid}`, req); if (d.newPassword) await call('POST', `/users/admin/${rid}/reset-password`, { password: d.newPassword }); }
+  } else if (kind === 'role') {
+    if (method === 'POST') await call('POST', '/admin/rbac/roles', { role: code, name: d.name, copyFrom: d.copyFrom, ...(d.permissions?.length ? { permissions: d.permissions } : {}) });
+    else await call('PUT', `/admin/rbac/roles/${rid}`, { name: d.name, permissions: d.permissions ?? [] });
+  } else await call(method, method === 'POST' ? ADM[kind] : `${ADM[kind]}/${rid}`, { ...d, code });
+  return { id: rid ?? String(code), module: 'adm', kind, data: d } as ErpRec;
+};
 // Finance, HR, point of sale and hospital have their own API roots; everything else is /erp/<module>. HR employees are a plain table, mapped to/from the record shape.
 const ROOTS: Record<string, string> = { fin: '/finance', hr: '/hr', pos: '/pos', hos: '/hospital' };
 const isEmp = (m: string, k: string) => m === 'hr' && k === 'employee';
@@ -85,12 +118,13 @@ const rp = (m: string, k: string) => (isEmp(m, k) ? '/hr/employees' : `${ROOTS[m
 const empToRec = (e: any): ErpRec => { const { id, empNo, status, tenantId, createdAt, updatedAt, ...data } = e; return { id, module: 'hr', kind: 'employee', code: empNo, status, data } as ErpRec; };
 const empBody = (r: Partial<ErpRec>, id?: string) => ({ ...(r.data ?? {}), empNo: r.code, status: r.status, ...(id ? { id } : {}) });
 export const records = async (module: string, kind: string) => {
+  if (module === 'adm') return admRecords(kind);
   const rows = await call<any[]>('GET', isEmp(module, kind) ? rp(module, kind) : `${rp(module, kind)}?take=500`);
   return (isEmp(module, kind) ? rows.map(empToRec) : rows) as ErpRec[];
 };
-export const createRecord = (module: string, kind: string, r: Partial<ErpRec>) => call<ErpRec>('POST', rp(module, kind), isEmp(module, kind) ? empBody(r) : r);
-export const updateRecord = (module: string, kind: string, id: string, r: Partial<ErpRec>) => call<ErpRec>('PUT', `${rp(module, kind)}/${id}`, isEmp(module, kind) ? empBody(r, id) : r);
-export const deleteRecord = (module: string, kind: string, id: string) => call<void>('DELETE', `${rp(module, kind)}/${id}`);
+export const createRecord = (module: string, kind: string, r: Partial<ErpRec>) => module === 'adm' ? admWrite('POST', kind, undefined, r) : call<ErpRec>('POST', rp(module, kind), isEmp(module, kind) ? empBody(r) : r);
+export const updateRecord = (module: string, kind: string, id: string, r: Partial<ErpRec>) => module === 'adm' ? admWrite('PUT', kind, id, r) : call<ErpRec>('PUT', `${rp(module, kind)}/${id}`, isEmp(module, kind) ? empBody(r, id) : r);
+export const deleteRecord = (module: string, kind: string, id: string) => module === 'adm' ? call<void>('DELETE', `${ADM[kind]}/${id}`) : call<void>('DELETE', `${rp(module, kind)}/${id}`);
 export const approvalAct = (id: string, op: 'approve' | 'reject', note: string) => call('POST', `/erp/gov/approvals/${id}/${op}`, { note });
 
 export interface ChatAction { label: string; module: string; kind: string; id?: string | null; }

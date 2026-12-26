@@ -98,6 +98,62 @@ public sealed class Api
     public Task<List<WfDefinition>> Definitions() => List<WfDefinition>("/definitions");
     public Task StartInstance(string defId, Dictionary<string, object> data) => Call(HttpMethod.Post, "/instances/start", new { definitionId = defId, initialData = data });
 
+    // Setup & administration (users, roles, companies, branches): the portal's Setup screens shown as record lists.
+    private static string AdmPath(string kind) => kind switch { "user" => "/users/admin", "role" => "/admin/rbac/roles", "company" => "/org/companies", _ => "/org/branches" };
+    private static ErpRec AdmRec(string kind, JsonObject x)
+    {
+        var data = new JsonObject();
+        if (kind == "user")
+        {
+            foreach (var k in new[] { "displayName", "email", "role" }) if (x.ContainsKey(k)) data[k] = x[k]?.DeepClone();
+            if (x["branches"] is JsonArray b && b.Count > 0) data["branches"] = b.DeepClone();
+            if (x["permissions"] != null) data["permissions"] = x["permissions"]!.DeepClone();
+            data["newPassword"] = "";
+            return new ErpRec { Id = x["id"]?.ToString() ?? "", Module = "adm", Kind = kind, Code = x["username"]?.ToString(), Status = x["isActive"]?.GetValue<bool>() == false ? "Inactive" : "Active", Data = data };
+        }
+        if (kind == "role")
+        {
+            data["name"] = x["name"]?.ToString() ?? ""; data["users"] = x["users"]?.DeepClone() ?? 0; data["permissions"] = x["permissions"]?.DeepClone() ?? new JsonArray();
+            return new ErpRec { Id = x["role"]?.ToString() ?? "", Module = "adm", Kind = kind, Code = x["role"]?.ToString(), Status = x["isSystem"]?.GetValue<bool>() == true ? "System" : "Custom", Data = data };
+        }
+        foreach (var kv in x) if (kv.Key != "code") data[kv.Key] = kv.Value?.DeepClone();
+        return new ErpRec { Id = x["code"]?.ToString() ?? "", Module = "adm", Kind = kind, Code = x["code"]?.ToString(), Status = "Active", Data = data };
+    }
+    private async Task<List<ErpRec>> AdmRecords(string kind)
+    {
+        JsonArray rows;
+        if (kind == "user") rows = (await Call(HttpMethod.Get, "/users/admin")) as JsonArray ?? new JsonArray();
+        else if (kind == "role") rows = (await Call(HttpMethod.Get, "/admin/rbac"))?["roles"] as JsonArray ?? new JsonArray();
+        else rows = (await Call(HttpMethod.Get, "/org"))?[kind == "company" ? "companies" : "branches"] as JsonArray ?? new JsonArray();
+        return rows.Select(r => AdmRec(kind, r!.AsObject())).ToList();
+    }
+    private async Task AdmWrite(HttpMethod method, string kind, string? rid, JsonObject body)
+    {
+        var d = body["data"] as JsonObject ?? new JsonObject();
+        var code = body["code"]?.ToString() ?? rid;
+        var post = method == HttpMethod.Post;
+        if (kind == "user")
+        {
+            var req = new JsonObject { ["displayName"] = d["displayName"]?.ToString() ?? "", ["email"] = d["email"]?.ToString() ?? "", ["role"] = d["role"]?.ToString() ?? "employee", ["isActive"] = body["status"]?.ToString() != "Inactive", ["permissions"] = d["permissions"]?.DeepClone(), ["branches"] = d["branches"]?.DeepClone() };
+            var pw = d["newPassword"]?.ToString();
+            if (post) { req["username"] = code; req["password"] = d["password"]?.ToString() ?? pw ?? ""; await Call(HttpMethod.Post, "/users/admin", req); }
+            else { await Call(HttpMethod.Put, $"/users/admin/{rid}", req); if (!string.IsNullOrEmpty(pw)) await Call(HttpMethod.Post, $"/users/admin/{rid}/reset-password", new JsonObject { ["password"] = pw }); }
+            return;
+        }
+        if (kind == "role")
+        {
+            if (post)
+            {
+                var req = new JsonObject { ["role"] = code, ["name"] = d["name"]?.ToString(), ["copyFrom"] = d["copyFrom"]?.ToString() };
+                if (d["permissions"] is JsonArray pa && pa.Count > 0) req["permissions"] = pa.DeepClone();
+                await Call(HttpMethod.Post, "/admin/rbac/roles", req);
+            }
+            else await Call(HttpMethod.Put, $"/admin/rbac/roles/{rid}", new JsonObject { ["name"] = d["name"]?.ToString(), ["permissions"] = d["permissions"]?.DeepClone() ?? new JsonArray() });
+            return;
+        }
+        var o = (JsonObject)JsonNode.Parse(d.ToJsonString())!; o["code"] = code;
+        await Call(method, post ? AdmPath(kind) : $"{AdmPath(kind)}/{rid}", o);
+    }
     // Finance, HR, point of sale and hospital have their own API roots; everything else is /erp/<module>. HR employees are a plain table, mapped to/from the record shape.
     private static readonly Dictionary<string, string> Roots = new() { ["fin"] = "/finance", ["hr"] = "/hr", ["pos"] = "/pos", ["hos"] = "/hospital" };
     private static bool IsEmp(string m, string k) => m == "hr" && k == "employee";
@@ -111,6 +167,7 @@ public sealed class Api
     }
     public async Task<List<ErpRec>> Records(string module, string kind)
     {
+        if (module == "adm") return await AdmRecords(kind);
         if (!IsEmp(module, kind)) return await List<ErpRec>($"{Rp(module, kind)}?take=500");
         var skip = new HashSet<string> { "id", "empNo", "status", "tenantId", "createdAt", "updatedAt" };
         var rows = (await Call(HttpMethod.Get, Rp(module, kind))) as JsonArray ?? new JsonArray();
@@ -121,9 +178,9 @@ public sealed class Api
             return new ErpRec { Id = e["id"]?.ToString() ?? "", Module = "hr", Kind = "employee", Code = e["empNo"]?.ToString(), Status = e["status"]?.ToString(), Data = data };
         }).ToList();
     }
-    public Task CreateRecord(string module, string kind, JsonObject body) => Call(HttpMethod.Post, Rp(module, kind), IsEmp(module, kind) ? EmpBody(body) : body);
-    public Task UpdateRecord(string module, string kind, string id, JsonObject body) => Call(HttpMethod.Put, $"{Rp(module, kind)}/{id}", IsEmp(module, kind) ? EmpBody(body, id) : body);
-    public Task DeleteRecord(string module, string kind, string id) => Call(HttpMethod.Delete, $"{Rp(module, kind)}/{id}");
+    public Task CreateRecord(string module, string kind, JsonObject body) => module == "adm" ? AdmWrite(HttpMethod.Post, kind, null, body) : Call(HttpMethod.Post, Rp(module, kind), IsEmp(module, kind) ? EmpBody(body) : body);
+    public Task UpdateRecord(string module, string kind, string id, JsonObject body) => module == "adm" ? AdmWrite(HttpMethod.Put, kind, id, body) : Call(HttpMethod.Put, $"{Rp(module, kind)}/{id}", IsEmp(module, kind) ? EmpBody(body, id) : body);
+    public Task DeleteRecord(string module, string kind, string id) => module == "adm" ? Call(HttpMethod.Delete, $"{AdmPath(kind)}/{id}") : Call(HttpMethod.Delete, $"{Rp(module, kind)}/{id}");
     /// <summary>The shared ERP assistant (POST api/assistant/chat): answers from the live data this user may see.</summary>
     public async Task<ChatReply> Chat(string message, string lang, List<ChatTurn> history)
         => (await Call(HttpMethod.Post, "/assistant/chat", new { message, lang, history }))?.Deserialize<ChatReply>(Json) ?? new ChatReply();

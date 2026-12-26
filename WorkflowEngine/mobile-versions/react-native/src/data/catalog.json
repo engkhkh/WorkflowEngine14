@@ -2864,6 +2864,69 @@
           "readOnly": true
         }
       ]
+    },
+    {
+      "id": "adm",
+      "en": "Setup & administration",
+      "ar": "الإعداد والإدارة",
+      "kinds": [
+        {
+          "kind": "user",
+          "en": "Users",
+          "ar": "المستخدمون",
+          "view": "admin.users",
+          "manage": "admin.users",
+          "readOnly": false,
+          "template": {
+            "displayName": "",
+            "email": "",
+            "role": "employee",
+            "password": ""
+          }
+        },
+        {
+          "kind": "role",
+          "en": "Roles & privileges",
+          "ar": "الأدوار والصلاحيات",
+          "view": "admin.users",
+          "manage": "admin.users",
+          "readOnly": false,
+          "template": {
+            "name": "",
+            "copyFrom": "employee"
+          }
+        },
+        {
+          "kind": "company",
+          "en": "Companies",
+          "ar": "الشركات",
+          "view": "org.manage",
+          "manage": "org.manage",
+          "readOnly": false,
+          "template": {
+            "name": "",
+            "nameAr": "",
+            "currency": "SAR",
+            "taxNo": "",
+            "country": "SA"
+          }
+        },
+        {
+          "kind": "branch",
+          "en": "Branches",
+          "ar": "الفروع",
+          "view": "org.manage",
+          "manage": "org.manage",
+          "readOnly": false,
+          "template": {
+            "company": "",
+            "name": "",
+            "nameAr": "",
+            "warehouse": "",
+            "city": ""
+          }
+        }
+      ]
     }
   ]
 }

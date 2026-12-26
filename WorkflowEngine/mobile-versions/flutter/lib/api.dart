@@ -189,12 +189,67 @@ class Api {
   }
   Map<String, dynamic> _empBody(Map<String, dynamic> b, [String? id]) => {...Map<String, dynamic>.from((b['data'] ?? {}) as Map), 'empNo': b['code'], 'status': b['status'], if (id != null) 'id': id};
   Future<List<ErpRec>> records(String module, String kind) async {
+    if (module == 'adm') return _admRecords(kind);
     final raw = _list(await _call('GET', '${_rp(module, kind)}${_emp(module, kind) ? '' : '?take=500'}'));
     return raw.map((e) => ErpRec.fromJson(_emp(module, kind) ? _empToRec(e) : e)).toList();
   }
-  Future<void> createRecord(String module, String kind, Map<String, dynamic> body) => _call('POST', _rp(module, kind), _emp(module, kind) ? _empBody(body) : body);
-  Future<void> updateRecord(String module, String kind, String id, Map<String, dynamic> body) => _call('PUT', '${_rp(module, kind)}/$id', _emp(module, kind) ? _empBody(body, id) : body);
-  Future<void> deleteRecord(String module, String kind, String id) => _call('DELETE', '${_rp(module, kind)}/$id');
+  Future<void> createRecord(String module, String kind, Map<String, dynamic> body) => module == 'adm' ? _admWrite('POST', kind, null, body) : _call('POST', _rp(module, kind), _emp(module, kind) ? _empBody(body) : body);
+  Future<void> updateRecord(String module, String kind, String id, Map<String, dynamic> body) => module == 'adm' ? _admWrite('PUT', kind, id, body) : _call('PUT', '${_rp(module, kind)}/$id', _emp(module, kind) ? _empBody(body, id) : body);
+  Future<void> deleteRecord(String module, String kind, String id) => module == 'adm' ? _call('DELETE', '${_admPath(kind)}/$id') : _call('DELETE', '${_rp(module, kind)}/$id');
+  // Setup & administration (users, roles, companies, branches): the portal's Setup screens shown as record lists.
+  static String _admPath(String kind) => const {'user': '/users/admin', 'role': '/admin/rbac/roles', 'company': '/org/companies', 'branch': '/org/branches'}[kind]!;
+  Map<String, dynamic> _admRec(String kind, Map<String, dynamic> x) {
+    if (kind == 'user') {
+      final d = <String, dynamic>{for (final k in ['displayName', 'email', 'role']) if (x.containsKey(k)) k: x[k]};
+      if (x['branches'] != null && (x['branches'] as List).isNotEmpty) d['branches'] = x['branches'];
+      if (x['permissions'] != null) d['permissions'] = x['permissions'];
+      d['newPassword'] = '';
+      return {'id': x['id'], 'module': 'adm', 'kind': kind, 'code': x['username'], 'status': x['isActive'] == false ? 'Inactive' : 'Active', 'data': d};
+    }
+    if (kind == 'role') {
+      return {'id': x['role'], 'module': 'adm', 'kind': kind, 'code': x['role'], 'status': x['isSystem'] == true ? 'System' : 'Custom', 'data': {'name': x['name'] ?? '', 'users': x['users'] ?? 0, 'permissions': x['permissions'] ?? []}};
+    }
+    return {'id': x['code'], 'module': 'adm', 'kind': kind, 'code': x['code'], 'status': 'Active', 'data': {for (final e in x.entries) if (e.key != 'code') e.key: e.value}};
+  }
+  Future<List<ErpRec>> _admRecords(String kind) async {
+    List raw;
+    if (kind == 'user') {
+      raw = _list(await _call('GET', '/users/admin'));
+    } else if (kind == 'role') {
+      raw = ((await _call('GET', '/admin/rbac') as Map)['roles'] ?? []) as List;
+    } else {
+      raw = ((await _call('GET', '/org') as Map)[kind == 'company' ? 'companies' : 'branches'] ?? []) as List;
+    }
+    return raw.map((e) => ErpRec.fromJson(_admRec(kind, Map<String, dynamic>.from(e as Map)))).toList();
+  }
+  Future<void> _admWrite(String method, String kind, String? rid, Map<String, dynamic> body) async {
+    final d = Map<String, dynamic>.from((body['data'] ?? {}) as Map);
+    final code = body['code'] ?? rid;
+    if (kind == 'user') {
+      final req = <String, dynamic>{'displayName': d['displayName'] ?? '', 'email': d['email'] ?? '', 'role': d['role'] ?? 'employee', 'isActive': body['status'] != 'Inactive', 'permissions': d['permissions'], 'branches': d['branches']};
+      if (method == 'POST') {
+        req['username'] = code;
+        req['password'] = d['password'] ?? d['newPassword'] ?? '';
+        await _call('POST', '/users/admin', req);
+      } else {
+        await _call('PUT', '/users/admin/$rid', req);
+        if ((d['newPassword'] ?? '').toString().isNotEmpty) await _call('POST', '/users/admin/$rid/reset-password', {'password': d['newPassword']});
+      }
+      return;
+    }
+    if (kind == 'role') {
+      if (method == 'POST') {
+        final req = <String, dynamic>{'role': code, 'name': d['name'], 'copyFrom': d['copyFrom']};
+        if (d['permissions'] != null && (d['permissions'] as List).isNotEmpty) req['permissions'] = d['permissions'];
+        await _call('POST', '/admin/rbac/roles', req);
+      } else {
+        await _call('PUT', '/admin/rbac/roles/$rid', {'name': d['name'], 'permissions': d['permissions'] ?? []});
+      }
+      return;
+    }
+    final req = {...d, 'code': code};
+    await _call(method, method == 'POST' ? _admPath(kind) : '${_admPath(kind)}/$rid', req);
+  }
   /// The shared ERP assistant (POST api/assistant/chat): answers from the live data this user may see.
   Future<ChatReply> chat(String message, String lang, List<Map<String, String>> history) async =>
       ChatReply.fromJson(Map<String, dynamic>.from(await _call('POST', '/assistant/chat', {'message': message, 'lang': lang, 'history': history}) as Map));
