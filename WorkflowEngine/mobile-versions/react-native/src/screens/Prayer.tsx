@@ -1,11 +1,13 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
+import { ScrollView, Switch, Text, TouchableOpacity, View } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useApp } from '../ctx';
 import { Card, Screen, colors } from '../ui';
+import { allowReminders, cancelReminders, scheduleReminders } from '../prayerNotify';
 import { PRAYERS, SPEC, defaultHanafi, defaultMethod, nextPrayer, prayerDay, civilDate, qibla } from '../prayer';
 
 const KEY = 'prayer.place';
+const RKEY = 'prayer.remind';
 const pad = (n: number) => String(n).padStart(2, '0');
 
 /** Today's prayer times for a chosen city (same algorithm as the portal), the next prayer, and the Qibla bearing. */
@@ -15,8 +17,13 @@ export default function Prayer({ navigation }: any) {
   const [cc, setCc] = useState('SA');
   const [ci, setCi] = useState(2);
   const [now, setNow] = useState(Date.now());
+  const [remind, setRemind] = useState(false);
   navigation.setOptions({ title: t('more.prayer') });
   useEffect(() => { AsyncStorage.getItem(KEY).then(v => { if (v) { try { const s = JSON.parse(v); if (SPEC.cities[s.cc]) { setCc(s.cc); setCi(Math.min(s.ci, SPEC.cities[s.cc].length - 1)); } } catch { /* keep defaults */ } } }); }, []);
+  const sync = (on: boolean, c: string, i: number) => { if (!on) { cancelReminders(); return; } scheduleReminders(c, i, p => t('pr.' + p), t('pr.time'), defaultMethod(c), defaultHanafi(c)).catch(() => {}); };
+  useEffect(() => { AsyncStorage.getItem(RKEY).then(v => { if (v === '1') { setRemind(true); } }); }, []);
+  useEffect(() => { sync(remind, cc, ci); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [remind, cc, ci]);
+  const toggle = async (on: boolean) => { if (on && !(await allowReminders())) return; setRemind(on); AsyncStorage.setItem(RKEY, on ? '1' : '0'); };
   useEffect(() => { const h = setInterval(() => setNow(Date.now()), 30000); return () => clearInterval(h); }, []);
   const pick = (c: string, i: number) => { setCc(c); setCi(i); AsyncStorage.setItem(KEY, JSON.stringify({ cc: c, ci: i })); };
 
@@ -54,6 +61,7 @@ export default function Prayer({ navigation }: any) {
             </View>
           ))}
         </Card>
+        <Card><View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}><Text style={{ color: colors.text }}>{t('pr.remind')}</Text><Switch value={remind} onValueChange={toggle} /></View></Card>
         <Card>
           <Text style={{ color: colors.dim }}>{t('pr.qibla')}</Text>
           <Text style={{ fontSize: 22, fontWeight: '700', color: colors.text }}>{Math.round(bearing)}° {t('pr.fromNorth')}</Text>
